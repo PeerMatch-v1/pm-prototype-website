@@ -3,12 +3,15 @@
 PeerMatch website prototype, built with Next.js 16, TypeScript, and Tailwind CSS.
 
 - Agent instructions: [AGENTS.md](./AGENTS.md)
+- Architecture: [docs/architecture.md](./docs/architecture.md)
 - Development workflow: [docs/dev/workflow.md](./docs/dev/workflow.md)
 
 ## Getting started
 
 ```sh
 npm install
+cp .env.example .env.local   # then fill in the values
+npm run db:migrate           # create the tables in Neon
 npm run dev      # dev server on http://localhost:3000
 npm run build    # type-check and build for production
 npm run start    # serve the production build
@@ -48,7 +51,11 @@ Full details, including the context reset between tickets and implementation: [d
 ## Structure
 
 ```
-src/app/             # routes, layouts, and global styles (App Router)
+src/
+  app/               # routes, layouts, and global styles (App Router)
+  db/                # Drizzle client and schema
+  lib/               # shared clients: env, auth, ai
+drizzle/             # generated migrations
 AGENTS.md            # agent instructions (source of truth)
 CLAUDE.md            # imports AGENTS.md for Claude Code
 .agents/
@@ -57,6 +64,7 @@ CLAUDE.md            # imports AGENTS.md for Claude Code
 .claude/
   skills -> ../.agents/skills
 docs/
+  architecture.md    # how the app is structured
   dev/
     workflow.md      # the development workflow
   agents/            # config read by skills (issue tracker, domain docs)
