@@ -35,6 +35,6 @@ flowchart LR
 ## Not built yet
 
 - Sign-in page
-- Corpus tables, pgvector, and the JSON seed
+- Corpus JSON seed
 - Article submission and the reviewer shortlist
 - Chat
