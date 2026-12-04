@@ -19,7 +19,7 @@ PeerMatch website prototype: a Next.js 16 (App Router) + TypeScript app. Develop
 
 `npm run build` needs a `.env.local`, copied from `.env.example`.
 
-Before opening a PR, `npm run build`, `npm run lint`, and `npm test` must pass.
+Before opening a PR, `npm run build`, `npm run lint`, and `npm test` must pass. CI runs the same checks on every pull request and every push to `main` (`.github/workflows/ci.yml`).
 
 ## Structure
 
