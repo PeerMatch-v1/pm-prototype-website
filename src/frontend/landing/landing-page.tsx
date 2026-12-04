@@ -4,6 +4,7 @@ import { Demo } from "./demo";
 import { HeroArticles } from "./hero-articles";
 import { HeroHeadline } from "./hero-headline";
 import { HeroPitch } from "./hero-pitch";
+import { HowItWorks } from "./how-it-works";
 import "./landing.css";
 import { Brand, Nav } from "./nav";
 import { Reveal } from "./reveal";
@@ -181,48 +182,6 @@ function OpenReviews({ name, open, limit }: { name: string; open: number; limit:
         {open} / {limit}
       </b>
     </div>
-  );
-}
-
-function HowItWorks() {
-  return (
-    <section className="lp-how" id="how-it-works">
-      <div className="lp-head">
-        <h2>From manuscript to invitation in three steps</h2>
-      </div>
-      <ol>
-        <li>
-          <span className="lp-how__ic">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z" />
-              <path d="M14 3v5h5M9 13h6M9 17h4" />
-            </svg>
-          </span>
-          <b>Submit</b>
-          <p>Type or paste the title, abstract and keywords, or upload a PDF.</p>
-        </li>
-        <li>
-          <span className="lp-how__ic">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-4-4" />
-            </svg>
-          </span>
-          <b>Review the shortlist</b>
-          <p>Ranked reviewers on a map, each with the reasons behind the match.</p>
-        </li>
-        <li>
-          <span className="lp-how__ic">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 6h16v12H4z" />
-              <path d="M4 7l8 6 8-6" />
-            </svg>
-          </span>
-          <b>Invite</b>
-          <p>Invitations go out from your own editorial address.</p>
-        </li>
-      </ol>
-    </section>
   );
 }
 
