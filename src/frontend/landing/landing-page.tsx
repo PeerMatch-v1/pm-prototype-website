@@ -6,17 +6,22 @@ import { HeroHeadline } from "./hero-headline";
 import { HeroPitch } from "./hero-pitch";
 import "./landing.css";
 import { Brand, Nav } from "./nav";
+import { Reveal } from "./reveal";
 
 function Features() {
   return (
     <>
       <section className="lp-head lp-intro" id="product">
-        <h2>Everything between &quot;submitted&quot; and &quot;under review&quot;</h2>
-        <p className="lp-lede">The slow parts of finding reviewers, done before you open your inbox.</p>
+        <Reveal>
+          <h2>
+            Everything between <mark>submitted</mark> and <mark>under review</mark>
+          </h2>
+          <p className="lp-lede">The slow parts of finding reviewers, done before you open your inbox.</p>
+        </Reveal>
       </section>
 
       <section className="lp-feature" id="expertise-matching">
-        <div className="lp-feature__text">
+        <Reveal className="lp-feature__text">
           <span className="lp-feature__number">01</span>
           <h3>Expertise matching</h3>
           <p>
@@ -28,8 +33,8 @@ function Features() {
             <li>Recent work counts more than old work</li>
             <li>Every score comes with its reasons</li>
           </ul>
-        </div>
-        <div className="lp-feature__art">
+        </Reveal>
+        <Reveal className="lp-feature__art">
           <article className="lp-card lp-explain">
             <header>
               <span className="lp-av lp-av--1">AO</span>
@@ -68,13 +73,15 @@ function Features() {
               </li>
             </ul>
           </article>
-        </div>
+        </Reveal>
       </section>
 
       <section className="lp-feature lp-feature--rev" id="conflict-checks">
-        <div className="lp-feature__text">
+        <Reveal className="lp-feature__text">
           <span className="lp-feature__number">02</span>
-          <h3>Conflict-of-interest checks</h3>
+          <h3>
+            <span>Conflict-of-interest</span> checks
+          </h3>
           <p>
             Before anyone gets an invitation, we look for relationships that could bias a review, and show you exactly
             what we found.
@@ -84,47 +91,14 @@ function Features() {
             <li>Shared current or recent affiliations</li>
             <li>Advisor and student relationships</li>
           </ul>
-        </div>
-        <div className="lp-feature__art">
-          <article className="lp-card lp-coi">
-            <div className="lp-coi__row">
-              <span className="lp-chip">R. Alvarez</span>
-              <span className="lp-chip">K. Mensah</span>
-              <span className="lp-chip">L. Novak</span>
-              <small>Authors</small>
-            </div>
-            <svg className="lp-coi__lines" viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M150,0 L150,60" />
-              <path className="is-flag" d="M250,0 C250,30 150,30 150,60" />
-            </svg>
-            <div className="lp-coi__rev">
-              <span className="lp-av lp-av--3">MZ</span>
-              <div>
-                <b>Dr. Mei Lin Zhou</b>
-                <small>Kepler Institute · Singapore</small>
-              </div>
-              <i className="lp-badge lp-badge--warn">Excluded</i>
-            </div>
-            <ul className="lp-coi__list">
-              <li className="warn">
-                <b>Co-authored with L. Novak</b>
-                <small>2023 · Journal of Computational Chemistry</small>
-              </li>
-              <li className="ok">
-                <b>No shared affiliation</b>
-                <small>checked the last 5 years</small>
-              </li>
-              <li className="ok">
-                <b>No advisor relationship</b>
-                <small>checked doctoral records</small>
-              </li>
-            </ul>
-          </article>
-        </div>
+        </Reveal>
+        <Reveal className="lp-feature__art">
+          <ConflictCheck />
+        </Reveal>
       </section>
 
       <section className="lp-feature" id="workload">
-        <div className="lp-feature__text">
+        <Reveal className="lp-feature__text">
           <span className="lp-feature__number">03</span>
           <h3>Workload and geographic balance</h3>
           <p>
@@ -136,8 +110,8 @@ function Features() {
             <li>Limits you set per reviewer</li>
             <li>A shortlist that isn&apos;t all from one country</li>
           </ul>
-        </div>
-        <div className="lp-feature__art">
+        </Reveal>
+        <Reveal className="lp-feature__art">
           <article className="lp-card lp-load">
             <p className="lp-label">Open reviews</p>
             <OpenReviews name="Okafor" open={1} limit={4} />
@@ -151,9 +125,49 @@ function Features() {
               <span>Asia · 2</span>
             </div>
           </article>
-        </div>
+        </Reveal>
       </section>
     </>
+  );
+}
+
+const CHECKED = [
+  { name: "Prof. Tomás Reyes", initials: "TR", result: "No links to the authors" },
+  { name: "Dr. Mei Lin Zhou", initials: "MZ", result: "Wrote a paper with L. Novak in 2023", conflict: true },
+  { name: "Dr. Priya Raman", initials: "PR", result: "No links to the authors" },
+];
+
+/** Reviewers checked one at a time against the authors. */
+function ConflictCheck() {
+  return (
+    <article className="lp-card lp-coi">
+      <p className="lp-label">Manuscript authors</p>
+      <div className="lp-coi__authors">
+        <span className="lp-chip">R. Alvarez</span>
+        <span className="lp-chip">K. Mensah</span>
+        <span className="lp-chip is-linked">L. Novak</span>
+      </div>
+      <p className="lp-label">Reviewers to check</p>
+      <ul>
+        {CHECKED.map(({ name, initials, result, conflict }, index) => (
+          <li
+            key={name}
+            className={conflict ? "is-conflict" : undefined}
+            style={{ "--turn": index } as React.CSSProperties}
+          >
+            <span className={`lp-av lp-av--${index + 1}`}>{initials}</span>
+            <div>
+              <b>{name}</b>
+              <small>{result}</small>
+            </div>
+            <span className="lp-coi__verdict">
+              <i aria-hidden="true">Checking…</i>
+              <em>{conflict ? "✕ Excluded" : "✓ Clear"}</em>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </article>
   );
 }
 
