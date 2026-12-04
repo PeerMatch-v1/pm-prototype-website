@@ -1,5 +1,5 @@
 import { index, integer, pgTable, text, uuid } from "drizzle-orm/pg-core";
-import { submission } from "./submissions";
+import { submission } from "../recommendations/schema";
 
 export const chatMessage = pgTable(
   "chat_message",

@@ -7,14 +7,13 @@ PeerMatch website prototype: a Next.js 16 (App Router) + TypeScript app. Develop
 ## Stack and commands
 
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS 4, ESLint (`eslint.config.mjs`). Package manager: npm.
-- Drizzle on Neon Postgres, Better Auth, Zod, and LangChain with OpenRouter. Read [docs/architecture.md](./docs/architecture.md) before adding code.
+- Drizzle on Neon Postgres, Neon Auth, Zod, and LangChain with OpenRouter. Read [docs/architecture.md](./docs/architecture.md) before adding code.
 - `npm run dev`: start the dev server on http://localhost:3000.
 - `npm run build`: type-check and build for production.
 - `npm run start`: serve the production build.
 - `npm run lint`: run ESLint.
 - `npm run db:generate` / `npm run db:migrate`: create a migration from the schema / apply migrations.
 - `npm run db:studio`: browse the database.
-- `npm run auth:generate`: regenerate the Better Auth schema.
 
 `npm run build` needs a `.env.local`, copied from `.env.example`.
 
@@ -24,8 +23,8 @@ Before opening a PR, `npm run build` and `npm run lint` must pass.
 
 ## Structure
 
-- `src/app/`: routes, layouts, and global styles (App Router). Import from `src/` with the `@/` alias.
-- `src/features/`, `src/db/`, `src/lib/`: feature code, database, and shared clients. See `docs/architecture.md`.
+- `src/app/`: pages, layouts, and global styles (App Router), and the endpoints in `src/app/api/`. Import from `src/` with the `@/` alias.
+- `src/frontend/`, `src/contract/`, `src/backend/`: browser code, the API contract, and the backend by domain. See `docs/architecture.md`.
 - `.agents/skills/`: one folder per skill, each with a `SKILL.md` (frontmatter with `name` and `description`) and an `agents/openai.yaml` for Codex. This is the directory read by harnesses that follow the `.agents` convention (e.g. Codex).
 - `.claude/skills`: symlink to `../.agents/skills` so Claude Code sees the same skills. Do not create files inside it directly.
 - `.agents/rules/`: rules every agent must follow. Read all of them before writing code, commits, or PRs.

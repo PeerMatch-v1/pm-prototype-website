@@ -52,9 +52,10 @@ Full details, including the context reset between tickets and implementation: [d
 
 ```
 src/
-  app/               # routes, layouts, and global styles (App Router)
-  db/                # Drizzle client and schema
-  lib/               # shared clients: env, auth, ai
+  app/               # pages, global styles, and the API (App Router)
+  frontend/          # components and browser code
+  contract/          # request and response schemas both sides share
+  backend/           # kernel and domains: corpus, recommendations, assistant
 drizzle/             # generated migrations
 AGENTS.md            # agent instructions (source of truth)
 CLAUDE.md            # imports AGENTS.md for Claude Code

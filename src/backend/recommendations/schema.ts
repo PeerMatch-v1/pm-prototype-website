@@ -8,16 +8,16 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import { user } from "./auth";
-import { author } from "./corpus";
+import { author } from "../corpus/schema";
+import { neonAuthUser } from "../kernel/neon-auth";
 
 export const submission = pgTable(
   "submission",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    userId: text("user_id")
+    userId: uuid("user_id")
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(() => neonAuthUser.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     abstract: text("abstract").notNull(),
     keywords: text("keywords").array().notNull(),

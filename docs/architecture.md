@@ -2,39 +2,50 @@
 
 This prototype recommends reviewers for a submitted article. A signed-in user submits an article, reads a ranked shortlist of reviewers, and chats with a model to refine it. Invitations are out of scope.
 
-It is one Next.js app with its own Neon database ([ADR-0002](./adr/0002-single-nextjs-app-with-its-own-database.md)).
+It is one Next.js app with its own Neon database ([ADR-0002](./adr/0002-single-nextjs-app-with-its-own-database.md)), split into a frontend and a backend that communicate only over HTTP ([ADR-0004](./adr/0004-frontend-reaches-backend-only-over-http.md)).
 
 ```mermaid
 flowchart LR
-  U[User] --> N[Next.js app]
-  N -->|Better Auth| G[Google sign-in]
-  N -->|Drizzle| DB[(Neon Postgres)]
-  N -->|LangChain| OR[OpenRouter<br/>embeddings and chat]
-  J[Corpus JSON] -.->|seed, planned| DB
+  F[Frontend<br/>in the browser] -->|/api/v1| E[Endpoints]
+  E --> A[Assistant]
+  E --> R[Recommendations]
+  E --> C[Corpus]
+  A --> R
+  A --> C
+  R --> C
+  A & R & C --> K[Kernel]
+  K -->|Drizzle| DB[(Neon Postgres)]
+  K -->|LangChain| OR[OpenRouter<br/>embeddings and chat]
 ```
 
 ## Layout
 
 | Path | Holds |
 |---|---|
-| `src/app/` | Routes and layouts only. They call feature code. |
-| `src/features/<feature>/` | One folder per feature: its queries, Server Actions, Zod schemas, and components. Created by the first ticket that needs it. Expected: `submissions`, `recommendations`, `chat`. |
-| `src/db/` | Drizzle client, and one schema file per area in `schema/`, exported from `schema/index.ts`. |
-| `src/lib/` | Clients shared by features: `env.ts`, `auth.ts`, `ai.ts`. |
+| `src/app/` | Pages and layouts. Frontend code, except `src/app/api/`. |
+| `src/app/api/v1/` | Endpoints. Each checks its input, calls one domain function, and returns JSON. |
+| `src/frontend/` | Components and browser code the pages use. |
+| `src/contract/` | Zod schemas of each endpoint's request and response. The only code both sides share. |
+| `src/backend/kernel/` | Shared infrastructure: environment, database connection, AI clients, sign-in. |
+| `src/backend/corpus/` | The articles users browse, and everything linked to them. |
+| `src/backend/recommendations/` | Submissions, shortlists, and excluded reviewers. Only tables for now. |
+| `src/backend/assistant/` | The chat. Only its table for now. |
 | `drizzle/` | Generated migrations. |
 
 ## Rules
 
-- Read environment variables through `@/lib/env`, which validates them with Zod. `drizzle.config.ts` is the exception.
-- Validate anything from outside (forms, the corpus JSON, model output) with Zod.
-- Check the session in every query and Server Action that touches a user's data, next to the query.
-- `cacheComponents` is on, so a component that reads the session sits inside `<Suspense>`.
+- Frontend code never imports `src/backend/` or `src/app/api/`. ESLint enforces this, and the direction of the arrows above.
+- A domain keeps its tables in `schema.ts` and exposes one entry point, `index.ts`. Its first function creates that file.
+- A domain reads and writes only its own tables, and calls another domain's `index.ts` for anything else. Only a foreign key may import another domain's `schema.ts`.
+- Domain functions query the database directly, with no repository layer.
+- Read environment variables through `src/backend/kernel/env.ts`, which validates them with Zod. `drizzle.config.ts` is the exception.
+- Validate anything from outside (requests, corpus runs, model output) with Zod.
+- Check the session in every endpoint that touches a user's data.
+- `cacheComponents` is on, so a component that reads the address or the session sits inside `<Suspense>`.
 - Drizzle uses Neon's HTTP driver, which has no interactive transactions. Use `db.batch` to write several rows atomically.
-- `src/db/schema/auth.ts` is generated. After changing Better Auth plugins, run `npm run auth:generate`, then `npm run db:generate`.
+- Neon owns the `neon_auth` schema ([ADR-0003](./adr/0003-neon-auth-for-sign-in.md)). Check that a generated migration doesn't change it.
 
 ## Not built yet
 
-- Sign-in page
-- Corpus JSON seed
 - Article submission and the reviewer shortlist
 - Chat

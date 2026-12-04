@@ -46,6 +46,7 @@ CREATE TABLE "author" (
 CREATE TABLE "authorship" (
 	"article_id" text NOT NULL,
 	"author_id" text NOT NULL,
+	"position" integer NOT NULL,
 	CONSTRAINT "authorship_article_id_author_id_pk" PRIMARY KEY("article_id","author_id")
 );
 --> statement-breakpoint
@@ -106,7 +107,7 @@ CREATE TABLE "shortlisted_reviewer" (
 --> statement-breakpoint
 CREATE TABLE "submission" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-	"user_id" text NOT NULL,
+	"user_id" uuid NOT NULL,
 	"title" text NOT NULL,
 	"abstract" text NOT NULL,
 	"keywords" text[] NOT NULL,
@@ -135,7 +136,7 @@ ALTER TABLE "excluded_reviewer" ADD CONSTRAINT "excluded_reviewer_submission_id_
 ALTER TABLE "excluded_reviewer" ADD CONSTRAINT "excluded_reviewer_author_id_author_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."author"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "shortlisted_reviewer" ADD CONSTRAINT "shortlisted_reviewer_submission_id_submission_id_fk" FOREIGN KEY ("submission_id") REFERENCES "public"."submission"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "shortlisted_reviewer" ADD CONSTRAINT "shortlisted_reviewer_author_id_author_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."author"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "submission" ADD CONSTRAINT "submission_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "submission" ADD CONSTRAINT "submission_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "neon_auth"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "submission_author" ADD CONSTRAINT "submission_author_submission_id_submission_id_fk" FOREIGN KEY ("submission_id") REFERENCES "public"."submission"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "submission_author" ADD CONSTRAINT "submission_author_author_id_author_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."author"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "chat_message_submissionId_idx" ON "chat_message" USING btree ("submission_id");--> statement-breakpoint

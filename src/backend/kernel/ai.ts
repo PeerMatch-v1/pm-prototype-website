@@ -1,6 +1,6 @@
 import { OpenAIEmbeddings } from "@langchain/openai";
 import { ChatOpenRouter } from "@langchain/openrouter";
-import { env } from "@/lib/env";
+import { env } from "./env";
 
 // @langchain/openrouter has no embeddings class, so embeddings go through
 // OpenRouter's OpenAI-compatible endpoint.

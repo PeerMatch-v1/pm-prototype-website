@@ -49,6 +49,8 @@ export const authorship = pgTable(
     authorId: text("author_id")
       .notNull()
       .references(() => author.id, { onDelete: "cascade" }),
+    // The author's place in the article's published order, from 0.
+    position: integer("position").notNull(),
   },
   (table) => [
     primaryKey({ columns: [table.articleId, table.authorId] }),
