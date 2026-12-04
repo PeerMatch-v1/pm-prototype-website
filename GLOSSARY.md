@@ -49,6 +49,10 @@ _Avoid_: Impact factor
 The share of works of the same type, year, and subfield with fewer citations than an article.
 _Avoid_: Cited-by percentile
 
+**Similar articles**:
+Articles in the corpus whose text is close in meaning.
+_Avoid_: Match, related articles
+
 ## Submissions
 
 **Submission**:
