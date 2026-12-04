@@ -14,12 +14,12 @@ PeerMatch website prototype: a Next.js 16 (App Router) + TypeScript app. Develop
 - `npm run lint`: run ESLint.
 - `npm run db:generate` / `npm run db:migrate`: create a migration from the schema / apply migrations.
 - `npm run db:studio`: browse the database.
+- `npm run db:seed -- <run folder>`: import a corpus run from `corpus-bootstrap-script`.
+- `npm test`: run the tests with Vitest.
 
 `npm run build` needs a `.env.local`, copied from `.env.example`.
 
-There is no test runner yet. The `tdd` skill needs one: add it with the first ticket that needs tests, and list its command here.
-
-Before opening a PR, `npm run build` and `npm run lint` must pass.
+Before opening a PR, `npm run build`, `npm run lint`, and `npm test` must pass.
 
 ## Structure
 

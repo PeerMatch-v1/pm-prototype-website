@@ -14,6 +14,10 @@ import {
 // Ids are the ones in the corpus JSON: OpenAlex URLs, except for authors
 // OpenAlex names without an id, which are `name-only:<article>:<position>`.
 
+// Sized for text-embedding-3-small. Changing OPENROUTER_EMBEDDING_MODEL means
+// embedding every article again.
+export const EMBEDDING_DIMENSIONS = 1536;
+
 export const article = pgTable("article", {
   id: text("id").primaryKey(),
   doi: text("doi"),
@@ -27,9 +31,7 @@ export const article = pgTable("article", {
   citationPercentile: doublePrecision("citation_percentile"),
   isTop10Percent: boolean("is_top_10_percent"),
   isTop1Percent: boolean("is_top_1_percent"),
-  // Sized for text-embedding-3-small. Changing OPENROUTER_EMBEDDING_MODEL means
-  // embedding every article again.
-  embedding: vector("embedding", { dimensions: 1536 }).notNull(),
+  embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }).notNull(),
 });
 
 export const author = pgTable("author", {
