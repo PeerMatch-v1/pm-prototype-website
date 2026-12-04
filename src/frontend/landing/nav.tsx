@@ -12,14 +12,15 @@ const LINKS = [
   { label: "FAQ", href: "#faq" },
 ];
 
-export function Brand() {
+/** The logo, which goes back to the hero: browsers read #top as the top of the page. */
+export function Brand({ onClick }: { onClick?: () => void }) {
   return (
-    <Link className="lp-brand" href="/">
+    <a className="lp-brand" href="#top" onClick={onClick}>
       <span className="lp-logo">
         <Image src="/logo.jpeg" alt="" width={32} height={32} />
       </span>
       PeerMatch
-    </Link>
+    </a>
   );
 }
 
@@ -33,7 +34,7 @@ export function Nav() {
       onKeyDown={(event) => event.key === "Escape" && close()}
     >
       <div className="lp-nav__in">
-        <Brand />
+        <Brand onClick={close} />
         <nav className="lp-nav__links" aria-label="Main">
           {LINKS.map(({ label, href }, i) => (
             <a key={label} href={href} className={i === 0 ? "is-here" : undefined}>
