@@ -18,12 +18,12 @@ function matches(text: string) {
   );
 }
 
-export function countArticles(text: string) {
+async function countArticles(text: string) {
   return db.$count(article, matches(text));
 }
 
 /** Articles that match the text, most cited first. */
-export function findArticles(text: string, { limit, offset }: { limit: number; offset: number }) {
+async function findArticles(text: string, { limit, offset }: { limit: number; offset: number }) {
   // A subquery, because an article imported twice can keep an old primary topic.
   const primaryTopic = db
     .select({ name: topic.name })
@@ -51,7 +51,7 @@ export function findArticles(text: string, { limit, offset }: { limit: number; o
 }
 
 /** The authors of the articles, in their published order. */
-export function findAuthors(articleIds: string[]) {
+async function findAuthors(articleIds: string[]) {
   return db
     .select({ articleId: authorship.articleId, id: author.id, name: author.name })
     .from(authorship)
@@ -61,7 +61,7 @@ export function findAuthors(articleIds: string[]) {
 }
 
 /** The institutions each author had on each of the articles. */
-export function findInstitutions(articleIds: string[]) {
+async function findInstitutions(articleIds: string[]) {
   return db
     .select({
       articleId: authorshipInstitution.articleId,
@@ -73,3 +73,8 @@ export function findInstitutions(articleIds: string[]) {
     .where(inArray(authorshipInstitution.articleId, articleIds))
     .orderBy(asc(institution.name));
 }
+
+/** How the corpus use cases reach the database. `index.ts` injects it. */
+export const corpusRepository = { countArticles, findArticles, findAuthors, findInstitutions };
+
+export type CorpusRepository = typeof corpusRepository;

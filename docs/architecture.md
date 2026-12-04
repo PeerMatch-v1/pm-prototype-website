@@ -39,7 +39,7 @@ flowchart LR
 - Frontend code never imports `src/backend/`, `src/app/api/`, or `seed/`. ESLint enforces this, and the direction of the arrows above.
 - A domain keeps its tables in `schema.ts` and exposes one entry point, `index.ts`. Its first function creates that file.
 - A domain reads and writes only its own tables, and calls another domain's `index.ts` for anything else. Only a foreign key may import another domain's `schema.ts`. `seed/` is outside the domains and writes the corpus tables directly.
-- A domain keeps its database queries in `queries.ts`, as plain functions. Its other files hold the rules and call them.
+- A domain has a repository, `repository.ts`, which reads and saves its data. It is a component of that domain, not a layer of the app. Use cases hold the rules and receive the repository as a dependency, which `index.ts` injects.
 - Read environment variables through `src/backend/kernel/env.ts`, which validates them with Zod. `drizzle.config.ts` is the exception.
 - Validate anything from outside (requests, corpus runs, model output) with Zod.
 - Check the session, with `auth.getSession()` from `src/backend/kernel/auth.ts`, in every endpoint that touches a user's data. No middleware protects them.
