@@ -28,4 +28,5 @@ An authorship keeps the author's position, taken from the order of authors in th
 - Runs repeat some entries. The first one is kept.
 - Rows are saved after the ones they refer to, in several requests and not in one transaction. An import that stops halfway leaves part of the run saved, and running it again completes it.
 - Nothing is deleted, so a newer run can leave old entries behind. For example, an article can keep an earlier primary topic. The Articles screen shows the one with the highest score.
+- Each article keeps the name of the model that made its embedding, as the run records it.
 - The embedding size is fixed by `OPENROUTER_EMBEDDING_MODEL`. Changing the model means embedding every article again.

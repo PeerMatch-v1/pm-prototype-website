@@ -45,7 +45,7 @@ Invalid run: article https://openalex.org/W1000000001 has no embedding
 ## Rules and limits
 
 - Importing adds new entries and updates existing ones. It never deletes, so importing again is safe.
-- Every article needs an embedding of 1,536 numbers.
+- Every article needs an embedding of 1,536 numbers, and the run must name the model that made them.
 - Everything a run refers to must be in that run.
 - Runs stay out of git.
 

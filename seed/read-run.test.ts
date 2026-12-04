@@ -99,7 +99,7 @@ async function write(run: Partial<ReturnType<typeof sampleRun>>) {
 }
 
 describe("a valid run", () => {
-  test("gives each article with its embedding", async () => {
+  test("gives each article with its embedding and the model that made it", async () => {
     await write(sampleRun());
 
     const { articles } = await readRun(folder);
@@ -113,6 +113,7 @@ describe("a valid run", () => {
       citationPercentile: 0.93,
       isTop10Percent: true,
       isTop1Percent: false,
+      embeddingModel: "openai/text-embedding-3-small",
     });
     expect(articles[0].embedding).toHaveLength(1536);
     expect(articles[1]).toMatchObject({ doi: null, abstract: null, citationPercentile: null });

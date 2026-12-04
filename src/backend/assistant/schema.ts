@@ -11,6 +11,8 @@ export const chatMessage = pgTable(
       .references(() => submission.id, { onDelete: "cascade" }),
     role: text("role", { enum: ["user", "assistant"] }).notNull(),
     content: text("content").notNull(),
+    // The model that wrote the message. Null when the user did.
+    model: text("model"),
   },
   (table) => [index("chat_message_submissionId_idx").on(table.submissionId)],
 );

@@ -32,6 +32,8 @@ export const article = pgTable("article", {
   isTop10Percent: boolean("is_top_10_percent"),
   isTop1Percent: boolean("is_top_1_percent"),
   embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }).notNull(),
+  // Embeddings of different models can't be compared.
+  embeddingModel: text("embedding_model").notNull(),
 });
 
 export const author = pgTable("author", {

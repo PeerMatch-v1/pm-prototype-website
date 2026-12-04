@@ -69,6 +69,7 @@ const corpusFile = z.object({
 });
 
 const embeddingsFile = z.object({
+  model: z.string().min(1),
   embeddings: z.array(z.object({ article_id: z.string(), embedding: z.array(z.number()).length(EMBEDDING_DIMENSIONS) })),
 });
 
@@ -137,7 +138,7 @@ function withPositions(authorships: { article_id: string; author_id: string }[])
  */
 export async function readRun(folder: string) {
   const run = await readJson(folder, "corpus.json", corpusFile);
-  const { embeddings } = await readJson(folder, "embeddings.json", embeddingsFile);
+  const { model, embeddings } = await readJson(folder, "embeddings.json", embeddingsFile);
   checkReferences(run);
 
   const embeddingByArticle = new Map(embeddings.map((e) => [e.article_id, e.embedding]));
@@ -161,6 +162,7 @@ export async function readRun(folder: string) {
       isTop10Percent: a.citation_percentile?.top_10_percent ?? null,
       isTop1Percent: a.citation_percentile?.top_1_percent ?? null,
       embedding: embeddingOf(a.id),
+      embeddingModel: model,
     })),
     authors: uniqueBy(run.authors, (a) => [a.id]).map((a) => ({
       id: a.id,
