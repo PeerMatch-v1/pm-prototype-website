@@ -1,30 +1,24 @@
 import type { CorpusRepository } from "./repository";
 
-const PAGE_SIZE = 25;
-
 export function createListArticles(repository: CorpusRepository) {
-  /** One page of the articles that match, each with its authors. */
-  return async function listArticles({ query, page }: { query: string; page: number }) {
-    const [total, articles] = await Promise.all([
-      repository.countArticles(query),
-      repository.findArticles(query, { limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
+  /** Every article, each with its authors. */
+  return async function listArticles() {
+    const [articles, authors, institutions] = await Promise.all([
+      repository.findArticles(),
+      repository.findAuthors(),
+      repository.findInstitutions(),
     ]);
 
-    const ids = articles.map((article) => article.id);
-    const [authors, institutions] = await Promise.all([repository.findAuthors(ids), repository.findInstitutions(ids)]);
+    const authorsOf = Map.groupBy(authors, ({ articleId }) => articleId);
+    const institutionsOf = Map.groupBy(institutions, ({ articleId, authorId }) => `${articleId} ${authorId}`);
 
-    const institutionsOf = (articleId: string, authorId: string) =>
-      institutions.filter((i) => i.articleId === articleId && i.authorId === authorId).map((i) => i.name);
-    const authorsOf = (articleId: string) =>
-      authors
-        .filter((author) => author.articleId === articleId)
-        .map(({ id, name }) => ({ id, name, institutions: institutionsOf(articleId, id) }));
-
-    return {
-      articles: articles.map((article) => ({ ...article, authors: authorsOf(article.id) })),
-      page,
-      pageSize: PAGE_SIZE,
-      total,
-    };
+    return articles.map((article) => ({
+      ...article,
+      authors: (authorsOf.get(article.id) ?? []).map(({ id, name }) => ({
+        id,
+        name,
+        institutions: (institutionsOf.get(`${article.id} ${id}`) ?? []).map((institution) => institution.name),
+      })),
+    }));
   };
 }
