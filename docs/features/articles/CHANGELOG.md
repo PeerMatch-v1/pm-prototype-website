@@ -1,8 +1,15 @@
 # Changelog: Articles
 
+## 2026-12-04: Article map
+
+- Direct change, without a spec: commit `e3ec6c4`. Chosen from three prototypes, on the branch `chore/articles-graph-prototype`.
+- A switch shows every article on a map, with similar ones close together.
+- `GET /api/v1/articles/similar` returns the pairs of similar articles.
+- `GET /api/v1/articles` also returns each article's `field`.
+
 ## 2026-12-04: Filters and reading side by side
 
-- Direct change, without a spec.
+- Direct change, without a spec: commit `481ae2a`.
 - The page shows filters, the list, and the open article side by side.
 - Articles can be filtered by year, topic, author, and institution, with counts for each, and sorted by year.
 - The navbar has the search and links to the landing page's sections.
