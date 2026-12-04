@@ -1,36 +1,35 @@
 import { useEffect, useState } from "react";
-import { articlesResponse, type ArticlesResponse } from "@/contract/articles";
+import { articlesResponse, type Article } from "@/contract/articles";
 
-type Result = { status: "loaded"; data: ArticlesResponse } | { status: "failed" };
+type Result = { status: "loading" } | { status: "loaded"; articles: Article[] } | { status: "failed" };
 
-async function fetchArticles(search: string, signal: AbortSignal): Promise<Result> {
+async function fetchArticles(signal: AbortSignal): Promise<Result> {
   try {
-    const response = await fetch(`/api/v1/articles?${search}`, { signal });
+    const response = await fetch("/api/v1/articles", { signal });
     if (!response.ok) return { status: "failed" };
-    return { status: "loaded", data: articlesResponse.parse(await response.json()) };
+    return { status: "loaded", articles: articlesResponse.parse(await response.json()).articles };
   } catch {
     return { status: "failed" };
   }
 }
 
-/** Loads one page of articles from the API. */
-export function useArticles(query: string, page: number) {
+/** Loads every article from the API. */
+export function useArticles() {
   const [attempt, setAttempt] = useState(0);
-  const search = new URLSearchParams({ query, page: String(page) }).toString();
-  const request = `${search} ${attempt}`;
-  const [latest, setLatest] = useState<{ request: string; result: Result }>();
+  const [result, setResult] = useState<Result>({ status: "loading" });
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchArticles(search, controller.signal).then((result) => {
-      if (!controller.signal.aborted) setLatest({ request, result });
+    fetchArticles(controller.signal).then((next) => {
+      if (!controller.signal.aborted) setResult(next);
     });
     return () => controller.abort();
-  }, [search, request]);
+  }, [attempt]);
 
-  return {
-    // A result for an earlier search doesn't count.
-    result: latest?.request === request ? latest.result : ({ status: "loading" } as const),
-    retry: () => setAttempt(attempt + 1),
-  };
+  function retry() {
+    setResult({ status: "loading" });
+    setAttempt(attempt + 1);
+  }
+
+  return { result, retry };
 }

@@ -1,12 +1,11 @@
-import type { NextRequest } from "next/server";
+import { connection } from "next/server";
 import { listArticles } from "@/backend/corpus";
-import { articlesRequest, type ArticlesResponse } from "@/contract/articles";
-import { invalidRequest } from "../invalid-request";
+import type { ArticlesResponse } from "@/contract/articles";
 
-export async function GET(request: NextRequest) {
-  const input = articlesRequest.safeParse(Object.fromEntries(request.nextUrl.searchParams));
-  if (!input.success) return invalidRequest(input.error);
+export async function GET() {
+  // Without it, Next.js could answer with the articles there were at build time.
+  await connection();
 
-  const body: ArticlesResponse = await listArticles(input.data);
+  const body: ArticlesResponse = { articles: await listArticles() };
   return Response.json(body);
 }
