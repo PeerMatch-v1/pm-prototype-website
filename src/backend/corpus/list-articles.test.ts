@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { createListArticles } from "./list-articles";
 
-const details = { abstract: null, doi: null, publicationYear: 2020, citedByCount: 3, topic: null };
+const details = { abstract: null, doi: null, publicationYear: 2020, citedByCount: 3, topic: null, field: null };
 
 test("gives each article its own authors, with the institutions they had on it", async () => {
   const listArticles = createListArticles({

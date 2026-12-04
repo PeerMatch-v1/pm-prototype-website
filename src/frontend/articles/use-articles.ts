@@ -1,30 +1,30 @@
 import { useEffect, useState } from "react";
-import { articlesResponse, type Article } from "@/contract/articles";
+import type { z } from "zod";
+import { articlesResponse, similarArticlesResponse } from "@/contract/articles";
 
-type Result = { status: "loading" } | { status: "loaded"; articles: Article[] } | { status: "failed" };
+type Result<Body> = { status: "loading" } | { status: "loaded"; body: Body } | { status: "failed" };
 
-async function fetchArticles(signal: AbortSignal): Promise<Result> {
+async function load<Body>(path: string, schema: z.ZodType<Body>, signal: AbortSignal): Promise<Result<Body>> {
   try {
-    const response = await fetch("/api/v1/articles", { signal });
+    const response = await fetch(path, { signal });
     if (!response.ok) return { status: "failed" };
-    return { status: "loaded", articles: articlesResponse.parse(await response.json()).articles };
+    return { status: "loaded", body: schema.parse(await response.json()) };
   } catch {
     return { status: "failed" };
   }
 }
 
-/** Loads every article from the API. */
-export function useArticles() {
+function useApi<Body>(path: string, schema: z.ZodType<Body>) {
   const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<Result>({ status: "loading" });
+  const [result, setResult] = useState<Result<Body>>({ status: "loading" });
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchArticles(controller.signal).then((next) => {
+    load(path, schema, controller.signal).then((next) => {
       if (!controller.signal.aborted) setResult(next);
     });
     return () => controller.abort();
-  }, [attempt]);
+  }, [path, schema, attempt]);
 
   function retry() {
     setResult({ status: "loading" });
@@ -33,3 +33,9 @@ export function useArticles() {
 
   return { result, retry };
 }
+
+/** Loads every article from the API. */
+export const useArticles = () => useApi("/api/v1/articles", articlesResponse);
+
+/** Loads which articles are similar from the API. */
+export const useSimilarArticles = () => useApi("/api/v1/articles/similar", similarArticlesResponse);

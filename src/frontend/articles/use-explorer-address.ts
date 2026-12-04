@@ -2,10 +2,12 @@ import { useSearchParams } from "next/navigation";
 import { z } from "zod";
 import { NO_FILTERS, ORDERS, type Filters, type Order } from "./explore";
 
+export type ExplorerView = "list" | "map";
+
 const year = z.coerce.number().pipe(z.int().min(1)).optional().catch(undefined);
 
 /**
- * The filters, the order and the open article. They live in the address, so a
+ * The filters, the order, the view and the open article. They live in the address, so a
  * search can be shared and the back button works.
  */
 export function useExplorerAddress() {
@@ -22,6 +24,8 @@ export function useExplorerAddress() {
     years: from && to ? [from, to] : undefined,
   };
   const order: Order = text("order") in ORDERS ? (text("order") as Order) : "cited";
+
+  const view: ExplorerView = text("view") === "map" ? "map" : "list";
 
   function write(values: Record<string, string | number | undefined>, replace: boolean) {
     const next = new URLSearchParams(window.location.search);
@@ -42,10 +46,12 @@ export function useExplorerAddress() {
   return {
     filters,
     order,
+    view,
     articleId: text("article"),
     filter,
     anyYear: () => write({ from: undefined, to: undefined, article: undefined }, false),
     clear: () => write({ ...NO_FILTERS, from: undefined, to: undefined, article: undefined }, false),
+    show: (next: ExplorerView) => write({ view: next === "map" ? next : undefined }, false),
     sort: (next: Order) => write({ order: next }, true),
     // From one article to another, the back button still returns to the list.
     open: (id: string) => write({ article: id }, address.has("article")),

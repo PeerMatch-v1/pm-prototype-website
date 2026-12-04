@@ -1,6 +1,6 @@
 import type { CorpusRepository } from "./repository";
 
-export function createListArticles(repository: CorpusRepository) {
+export function createListArticles(repository: Pick<CorpusRepository, "findArticles" | "findAuthors" | "findInstitutions">) {
   /** Every article, each with its authors. */
   return async function listArticles() {
     const [articles, authors, institutions] = await Promise.all([

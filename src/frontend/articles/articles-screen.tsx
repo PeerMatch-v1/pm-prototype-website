@@ -3,11 +3,14 @@
 import { useState } from "react";
 import type { Article } from "@/contract/articles";
 import { ArticleList } from "./article-list";
+import { ArticleMap } from "./article-map";
 import { explore } from "./explore";
 import { FilterSections } from "./filter-sections";
+import { LoadFailed } from "./load-failed";
 import { OpenArticle } from "./open-article";
 import { useArticles } from "./use-articles";
 import { useExplorerAddress } from "./use-explorer-address";
+import { ViewSwitch } from "./view-switch";
 
 export function Loading() {
   return (
@@ -21,20 +24,11 @@ export function ArticlesScreen() {
   const { result, retry } = useArticles();
 
   if (result.status === "loading") return <Loading />;
-  if (result.status === "failed") {
-    return (
-      <div className="ar-none" role="alert">
-        <p className="pm-strong">The articles couldn&apos;t be loaded.</p>
-        <button type="button" className="pm-btn" onClick={retry}>
-          Try again
-        </button>
-      </div>
-    );
-  }
-  return <Explorer articles={result.articles} />;
+  if (result.status === "failed") return <LoadFailed what="The articles" retry={retry} />;
+  return <Explorer articles={result.body.articles} />;
 }
 
-/** The filters, the list and the open article, side by side when there is room. */
+/** The map, or the filters, the list and the open article side by side when there is room. */
 function Explorer({ articles }: { articles: Article[] }) {
   const address = useExplorerAddress();
   const [filtersShown, setFiltersShown] = useState(false);
@@ -43,6 +37,8 @@ function Explorer({ articles }: { articles: Article[] }) {
 
   const picked = articles.find(({ id }) => id === address.articleId);
   const open = picked ?? found[0];
+
+  if (address.view === "map") return <ArticleMap articles={articles} found={found} address={address} />;
 
   return (
     <div className="ar-explorer">
@@ -56,6 +52,7 @@ function Explorer({ articles }: { articles: Article[] }) {
         {filtersShown ? "Hide filters" : "Show filters"}
       </button>
       <aside className={filtersShown ? "ar-filters is-shown" : "ar-filters"} aria-label="Filters">
+        <ViewSwitch address={address} />
         <FilterSections exploration={exploration} address={address} />
       </aside>
       <ArticleList found={found} open={open} address={address} />

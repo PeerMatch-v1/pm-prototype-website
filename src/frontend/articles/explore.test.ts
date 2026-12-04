@@ -11,6 +11,7 @@ function article(id: string, changes: Partial<Article>): Article {
     publicationYear: 2020,
     citedByCount: 0,
     topic: null,
+    field: null,
     authors: [],
     ...changes,
   };
