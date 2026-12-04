@@ -1,25 +1,19 @@
 # Articles API
 
-`GET /api/v1/articles` is public. Its schemas are in `src/contract/articles.ts`.
+`GET /api/v1/articles` is public and takes no parameters. Its schema is in `src/contract/articles.ts`.
 
 ```mermaid
 sequenceDiagram
   participant Screen as Articles screen
   participant Endpoint
   participant Corpus
-  Screen->>Endpoint: GET /api/v1/articles?query=silva&page=1
-  Endpoint->>Endpoint: check the parameters
+  Screen->>Endpoint: GET /api/v1/articles
   Endpoint->>Corpus: listArticles
-  Corpus-->>Endpoint: one page and the total
+  Corpus-->>Endpoint: every article
   Endpoint-->>Screen: 200
 ```
 
-The endpoint only checks the parameters. The search itself is in the corpus domain.
-
-| Parameter | Default | Accepts |
-|---|---|---|
-| `query` | empty, which matches every article | Text. Spaces around it are ignored. |
-| `page` | 1 | A whole number from 1 |
+The articles are read from the database on every request.
 
 ## Response
 
@@ -42,21 +36,9 @@ The endpoint only checks the parameters. The search itself is in the corpus doma
         }
       ]
     }
-  ],
-  "page": 1,
-  "pageSize": 25,
-  "total": 1
+  ]
 }
 ```
 
+- The most cited articles come first. Those with the same cited-by count are ordered by `id`.
 - `abstract`, `doi`, and `topic` can be `null`. `abstract` can also be empty.
-- Articles with the same cited-by count are ordered by `id`, so pages don't overlap.
-- A page past the end returns an empty `articles` with the real `total`.
-
-## Errors
-
-Invalid parameters return `400`, in the format every endpoint shares (`src/contract/error.ts`):
-
-```json
-{ "error": { "code": "invalid_request", "message": "…" } }
-```
