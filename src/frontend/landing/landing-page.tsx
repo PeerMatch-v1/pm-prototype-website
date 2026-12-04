@@ -244,7 +244,6 @@ function Footer() {
             <a href="#expertise-matching">Expertise matching</a>
             <a href="#conflict-checks">Conflict checks</a>
             <a href="#workload">Workload</a>
-            <a>Pricing</a>
           </div>
           <div>
             <b>Solutions</b>
