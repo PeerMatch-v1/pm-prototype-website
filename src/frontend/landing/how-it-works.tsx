@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { ARTICLES, background, Face } from "./hero-articles";
+import { ARTICLES } from "./hero-articles";
 import { Reveal } from "./reveal";
 
 const INK = "#14213A";
@@ -47,10 +47,7 @@ function ShortlistScene() {
       {SHORTLIST.map((reviewer, index) => (
         <g key={reviewer.name} className="lp-how__row" style={{ "--row": index } as CSSProperties}>
           <g transform={`translate(10 ${reviewer.y - 26}) scale(.26)`}>
-            <g clipPath="url(#how-face)">
-              <rect width="200" height="200" fill={background(reviewer)} />
-              <Face {...reviewer} />
-            </g>
+            <image href={reviewer.photo} x="34" y="34" width="132" height="132" clipPath="url(#how-face)" />
           </g>
           <rect
             className="lp-how__bar"

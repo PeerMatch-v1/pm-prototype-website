@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AudienceTabs } from "./audience-tabs";
+import { Avatar } from "./avatar";
 import { Demo } from "./demo";
 import { HeroArticles } from "./hero-articles";
 import { HeroHeadline } from "./hero-headline";
@@ -38,7 +39,7 @@ function Features() {
         <Reveal className="lp-feature__art">
           <article className="lp-card lp-explain">
             <header>
-              <span className="lp-av lp-av--1">AO</span>
+              <Avatar portrait={{ photo: "/landing/people/okafor.webp" }} />
               <div>
                 <b>Dr. Amara Okafor</b>
                 <small>Northfield University · Toronto</small>
@@ -133,9 +134,9 @@ function Features() {
 }
 
 const CHECKED = [
-  { name: "Prof. Tomás Reyes", initials: "TR", result: "No links to the authors" },
-  { name: "Dr. Mei Lin Zhou", initials: "MZ", result: "Wrote a paper with L. Novak in 2023", conflict: true },
-  { name: "Dr. Priya Raman", initials: "PR", result: "No links to the authors" },
+  { name: "Prof. Tomás Reyes", portrait: { photo: "/landing/people/reyes.webp" }, result: "No links to the authors" },
+  { name: "Dr. Mei Lin Zhou", portrait: { initials: "MZ" }, result: "Wrote a paper with L. Novak in 2023", conflict: true },
+  { name: "Dr. Priya Raman", portrait: { photo: "/landing/people/raman.webp" }, result: "No links to the authors" },
 ];
 
 /** Reviewers checked one at a time against the authors. */
@@ -150,13 +151,13 @@ function ConflictCheck() {
       </div>
       <p className="lp-label">Reviewers to check</p>
       <ul>
-        {CHECKED.map(({ name, initials, result, conflict }, index) => (
+        {CHECKED.map(({ name, portrait, result, conflict }, index) => (
           <li
             key={name}
             className={conflict ? "is-conflict" : undefined}
             style={{ "--turn": index } as React.CSSProperties}
           >
-            <span className={`lp-av lp-av--${index + 1}`}>{initials}</span>
+            <Avatar portrait={portrait} />
             <div>
               <b>{name}</b>
               <small>{result}</small>

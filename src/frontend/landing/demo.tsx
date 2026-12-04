@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { Avatar } from "./avatar";
 
 const FORM = {
   title: "Self-supervised graph models for protein–ligand binding affinity",
@@ -18,15 +19,15 @@ const STEPS = [
 
 // Invented people in real cities, in the order they appear.
 const REVIEWERS = [
-  { name: "Dr. Amara Okafor", initials: "AO", city: "Toronto, Canada", lat: 43.7, lon: -79.4, match: 94 },
-  { name: "Prof. Tomás Reyes", initials: "TR", city: "Lisbon, Portugal", lat: 38.7, lon: -9.1, match: 91 },
-  { name: "Dr. Priya Raman", initials: "PR", city: "Bengaluru, India", lat: 13.0, lon: 77.6, match: 90 },
-  { name: "Prof. Kenji Sato", initials: "KS", city: "Kyoto, Japan", lat: 35.0, lon: 135.8, match: 89 },
-  { name: "Dr. Lucía Ferreira", initials: "LF", city: "São Paulo, Brazil", lat: -23.5, lon: -46.6, match: 87 },
-  { name: "Dr. Jonas Brandt", initials: "JB", city: "Berlin, Germany", lat: 52.5, lon: 13.4, match: 86 },
+  { name: "Dr. Amara Okafor", portrait: { photo: "/landing/people/okafor.webp" }, city: "Toronto, Canada", lat: 43.7, lon: -79.4, match: 94 },
+  { name: "Prof. Tomás Reyes", portrait: { photo: "/landing/people/reyes.webp" }, city: "Lisbon, Portugal", lat: 38.7, lon: -9.1, match: 91 },
+  { name: "Dr. Priya Raman", portrait: { photo: "/landing/people/raman.webp" }, city: "Bengaluru, India", lat: 13.0, lon: 77.6, match: 90 },
+  { name: "Prof. Kenji Sato", portrait: { photo: "/landing/people/sato.webp" }, city: "Kyoto, Japan", lat: 35.0, lon: 135.8, match: 89 },
+  { name: "Dr. Lucía Ferreira", portrait: { photo: "/landing/people/ferreira.webp" }, city: "São Paulo, Brazil", lat: -23.5, lon: -46.6, match: 87 },
+  { name: "Dr. Jonas Brandt", portrait: { photo: "/landing/people/brandt.webp" }, city: "Berlin, Germany", lat: 52.5, lon: 13.4, match: 86 },
   {
     name: "Dr. Mei Lin Zhou",
-    initials: "MZ",
+    portrait: { initials: "MZ" },
     city: "Singapore",
     lat: 1.35,
     lon: 103.8,
@@ -294,9 +295,9 @@ export function Demo() {
                 </p>
               </div>
               <div className="lp-reviewers">
-                {REVIEWERS.map(({ name, initials, city, match, conflict }, i) => (
+                {REVIEWERS.map(({ name, portrait, city, match, conflict }, i) => (
                   <div key={name} className={classes("lp-reviewer", conflict && "is-coi", i < demo.shown && "is-in")}>
-                    <span className={`lp-av lp-av--${(i % 3) + 1}`}>{initials}</span>
+                    <Avatar portrait={portrait} />
                     <div>
                       <b>{name}</b>
                       <small>{city}</small>
