@@ -24,6 +24,7 @@ flowchart LR
 |---|---|
 | `src/app/` | Pages and layouts. Frontend code, except `src/app/api/`. |
 | `src/app/api/v1/` | Endpoints. Each checks its input, calls one domain function, and returns JSON. |
+| `src/app/api/auth/` | Neon Auth's own endpoints, outside the contract. |
 | `src/frontend/` | Components and browser code the pages use. |
 | `src/contract/` | Zod schemas of each endpoint's request and response. The only code both sides share. |
 | `src/backend/kernel/` | Shared infrastructure: environment, database connection, AI clients, sign-in. |
@@ -40,7 +41,7 @@ flowchart LR
 - Domain functions query the database directly, with no repository layer.
 - Read environment variables through `src/backend/kernel/env.ts`, which validates them with Zod. `drizzle.config.ts` is the exception.
 - Validate anything from outside (requests, corpus runs, model output) with Zod.
-- Check the session in every endpoint that touches a user's data.
+- Check the session, with `auth.getSession()` from `src/backend/kernel/auth.ts`, in every endpoint that touches a user's data. No middleware protects them.
 - `cacheComponents` is on, so a component that reads the address or the session sits inside `<Suspense>`.
 - Drizzle uses Neon's HTTP driver, which has no interactive transactions. Use `db.batch` to write several rows atomically.
 - Neon owns the `neon_auth` schema ([ADR-0003](./adr/0003-neon-auth-for-sign-in.md)). Check that a generated migration doesn't change it.
