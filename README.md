@@ -12,6 +12,7 @@ PeerMatch website prototype, built with Next.js 16, TypeScript, and Tailwind CSS
 npm install
 cp .env.example .env.local   # then fill in the values
 npm run db:migrate           # create the tables in Neon
+npm run db:seed -- <run folder>  # import a corpus run
 npm run dev      # dev server on http://localhost:3000
 npm run build    # type-check and build for production
 npm run start    # serve the production build
@@ -52,9 +53,10 @@ Full details, including the context reset between tickets and implementation: [d
 
 ```
 src/
-  app/               # routes, layouts, and global styles (App Router)
-  db/                # Drizzle client and schema
-  lib/               # shared clients: env, auth, ai
+  app/               # pages, global styles, and the API (App Router)
+  frontend/          # components and browser code
+  contract/          # request and response schemas both sides share
+  backend/           # kernel and domains: corpus, recommendations, assistant
 drizzle/             # generated migrations
 AGENTS.md            # agent instructions (source of truth)
 CLAUDE.md            # imports AGENTS.md for Claude Code

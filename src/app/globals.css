@@ -1,1 +1,16 @@
-@import "tailwindcss";
+/* Tailwind without its reset: the design system has its own base styles. */
+@layer theme, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./design-system.css" layer(components);
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--pm-page);
+}

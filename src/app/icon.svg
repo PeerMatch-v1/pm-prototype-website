@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" role="img" aria-labelledby="title">
+  <title id="title">PeerMatch</title>
+  <defs>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#103e76"/><stop offset="1" stop-color="#07346d"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#00a7ed"/><stop offset="1" stop-color="#008ee0"/></linearGradient>
+  </defs>
+  <g fill="url(#navy)">
+    <path d="M127 211 L205 168 Q211 165 219 169 L294 202 Q305 209 295 218 L264 237 C239 211 196 209 169 234 L161 242 L148 234 L148 258 C152 264 151 274 145 279 C135 288 123 277 129 265 L135 256 L135 228 L127 224 Q120 218 127 211Z"/>
+    <ellipse cx="217" cy="282" rx="54" ry="51"/>
+    <path d="M313 375 C281 347 253 335 218 335 C173 334 134 355 118 389 C103 417 125 440 158 443 C209 450 270 408 313 375Z"/>
+  </g>
+  <g fill="url(#blue)">
+    <path d="M344 203 L421 169 Q428 165 435 170 L511 211 Q519 218 511 225 L504 229 L504 257 C513 268 510 279 502 282 C492 285 484 275 490 264 L493 257 L493 233 L477 242 C449 210 406 209 374 237 L343 218 Q334 211 344 203Z"/>
+    <ellipse cx="421" cy="282" rx="54" ry="51"/>
+    <path d="M104 422 C119 452 150 468 193 460 C241 452 285 420 330 382 C361 355 386 335 423 335 C456 335 483 348 502 366 L460 412 C444 393 424 388 406 399 C352 434 303 466 249 479 C182 495 116 482 104 422Z"/>
+  </g>
+  <path d="M420 425 L455 467 L543 370" fill="none" stroke="#009be7" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
