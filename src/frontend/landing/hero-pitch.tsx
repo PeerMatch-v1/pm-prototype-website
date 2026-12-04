@@ -1,4 +1,4 @@
-import { ARTICLES, background, Face } from "./hero-articles";
+import { ARTICLES } from "./hero-articles";
 
 const REVIEWERS = ARTICLES.slice(0, 3).map((article) => article.reviewer);
 
@@ -20,10 +20,7 @@ function Reviewers() {
       </clipPath>
       {REVIEWERS.map((reviewer, index) => (
         <g key={reviewer.name} transform={`translate(${index * 96})`}>
-          <g clipPath="url(#pitch-face)">
-            <rect width="200" height="200" fill={background(reviewer)} />
-            <Face {...reviewer} />
-          </g>
+          <image href={reviewer.photo} x="34" y="34" width="132" height="132" clipPath="url(#pitch-face)" />
           <circle cx="100" cy="100" r="66" fill="none" stroke="#fff" strokeWidth="10" />
         </g>
       ))}

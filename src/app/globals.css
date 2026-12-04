@@ -10,6 +10,13 @@
   box-sizing: border-box;
 }
 
+/* Links to a section of the page glide to it. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   margin: 0;
   background: var(--pm-page);

@@ -1,30 +1,44 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { SignInBadge } from "./sign-in-badge";
 
 const LINKS = [
   { label: "Product", href: "#product" },
   { label: "How it works", href: "#how-it-works" },
   { label: "Solutions", href: "#solutions" },
-  { label: "Pricing" },
   { label: "FAQ", href: "#faq" },
 ];
 
-export function Brand() {
+/** The logo, which goes back to the hero: browsers read #top as the top of the page. */
+export function Brand({ onClick }: { onClick?: () => void }) {
   return (
-    <Link className="lp-brand" href="/">
+    <a className="lp-brand" href="#top" onClick={onClick}>
       <span className="lp-logo">
         <Image src="/logo.jpeg" alt="" width={32} height={32} />
       </span>
       PeerMatch
-    </Link>
+    </a>
   );
+}
+
+function onScroll(update: () => void) {
+  window.addEventListener("scroll", update, { passive: true });
+  return () => window.removeEventListener("scroll", update);
+}
+
+/** The link to the section being read: the last one that reached the upper part of the window. */
+function currentHref() {
+  return LINKS.findLast(({ href }) => {
+    const section = document.querySelector(href);
+    return section && section.getBoundingClientRect().top < window.innerHeight * 0.4;
+  })?.href;
 }
 
 export function Nav() {
   const [open, setOpen] = useState(false);
+  const current = useSyncExternalStore(onScroll, currentHref, () => undefined);
   const close = () => setOpen(false);
 
   return (
@@ -33,19 +47,15 @@ export function Nav() {
       onKeyDown={(event) => event.key === "Escape" && close()}
     >
       <div className="lp-nav__in">
-        <Brand />
+        <Brand onClick={close} />
         <nav className="lp-nav__links" aria-label="Main">
-          {LINKS.map(({ label, href }, i) => (
-            <a key={label} href={href} className={i === 0 ? "is-here" : undefined}>
+          {LINKS.map(({ label, href }) => (
+            <a key={label} href={href} aria-current={href === current ? "location" : undefined}>
               {label}
             </a>
           ))}
         </nav>
-        <div className="lp-nav__actions">
-          <Link href="/sign-in" className="lp-nav__signin">
-            Sign in
-          </Link>
-        </div>
+        <SignInBadge onClick={close} />
         <button
           className="lp-burger"
           type="button"
@@ -61,15 +71,15 @@ export function Nav() {
       </div>
       <div className="lp-sheet" id="phone-menu">
         {LINKS.map(({ label, href }) => (
-          <a key={label} href={href} onClick={href ? close : undefined}>
+          <a
+            key={label}
+            href={href}
+            aria-current={href === current ? "location" : undefined}
+            onClick={close}
+          >
             {label}
           </a>
         ))}
-        <div className="lp-sheet__actions">
-          <Link href="/sign-in" className="lp-btn lp-btn--outline" onClick={close}>
-            Sign in
-          </Link>
-        </div>
       </div>
     </header>
   );
