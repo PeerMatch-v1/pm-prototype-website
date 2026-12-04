@@ -1,8 +1,8 @@
 import { getTableColumns, sql } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
-import { db } from "../kernel/db";
+import * as tables from "@/backend/corpus/schema";
+import { db } from "@/backend/kernel/db";
 import type { CorpusRun } from "./read-run";
-import * as tables from "./schema";
 
 // Keeps each request under Postgres's limit of 65,535 parameters.
 const ROWS_PER_REQUEST = 500;

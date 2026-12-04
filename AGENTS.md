@@ -25,6 +25,7 @@ Before opening a PR, `npm run build`, `npm run lint`, and `npm test` must pass.
 
 - `src/app/`: pages, layouts, and global styles (App Router), and the endpoints in `src/app/api/`. Import from `src/` with the `@/` alias.
 - `src/frontend/`, `src/contract/`, `src/backend/`: browser code, the API contract, and the backend by domain. See `docs/architecture.md`.
+- `seed/`: the command that imports a corpus run.
 - `.agents/skills/`: one folder per skill, each with a `SKILL.md` (frontmatter with `name` and `description`) and an `agents/openai.yaml` for Codex. This is the directory read by harnesses that follow the `.agents` convention (e.g. Codex).
 - `.claude/skills`: symlink to `../.agents/skills` so Claude Code sees the same skills. Do not create files inside it directly.
 - `.agents/rules/`: rules every agent must follow. Read all of them before writing code, commits, or PRs.

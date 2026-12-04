@@ -31,13 +31,14 @@ flowchart LR
 | `src/backend/corpus/` | The articles users browse, and everything linked to them. |
 | `src/backend/recommendations/` | Submissions, shortlists, and excluded reviewers. Only tables for now. |
 | `src/backend/assistant/` | The chat. Only its table for now. |
+| `seed/` | The command that imports a corpus run. The app never uses it. |
 | `drizzle/` | Generated migrations. |
 
 ## Rules
 
-- Frontend code never imports `src/backend/` or `src/app/api/`. ESLint enforces this, and the direction of the arrows above.
+- Frontend code never imports `src/backend/`, `src/app/api/`, or `seed/`. ESLint enforces this, and the direction of the arrows above.
 - A domain keeps its tables in `schema.ts` and exposes one entry point, `index.ts`. Its first function creates that file.
-- A domain reads and writes only its own tables, and calls another domain's `index.ts` for anything else. Only a foreign key may import another domain's `schema.ts`.
+- A domain reads and writes only its own tables, and calls another domain's `index.ts` for anything else. Only a foreign key may import another domain's `schema.ts`. `seed/` is outside the domains and writes the corpus tables directly.
 - Domain functions query the database directly, with no repository layer.
 - Read environment variables through `src/backend/kernel/env.ts`, which validates them with Zod. `drizzle.config.ts` is the exception.
 - Validate anything from outside (requests, corpus runs, model output) with Zod.

@@ -1,10 +1,10 @@
 # Corpus import: technical details
 
-| Module in `src/backend/corpus/` | Role |
+| Module in `seed/` | Role |
 |---|---|
 | `read-run.ts` | Reads `corpus.json` and `embeddings.json`, checks them, and returns the rows of each table. Needs no database, and has the tests. |
 | `save-run.ts` | Saves those rows |
-| `seed.ts` | The command |
+| `index.ts` | The command |
 
 ## Data
 

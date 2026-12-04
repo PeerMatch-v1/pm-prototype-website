@@ -23,7 +23,7 @@ const eslintConfig = defineConfig([
     files: ["src/app/**", "src/frontend/**", "src/contract/**"],
     ignores: ["src/app/api/**"],
     rules: forbidImports(
-      ["backend", "api"],
+      ["backend", "api", "seed"],
       "Frontend code gets its data from /api/v1. Share only src/contract.",
     ),
   },

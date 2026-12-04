@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
-import { EMBEDDING_DIMENSIONS } from "./schema";
+import { EMBEDDING_DIMENSIONS } from "@/backend/corpus/schema";
 
 const corpusFile = z.object({
   articles: z.array(
