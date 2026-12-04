@@ -2,6 +2,8 @@ import Link from "next/link";
 import { AudienceTabs } from "./audience-tabs";
 import { Demo } from "./demo";
 import { HeroArticles } from "./hero-articles";
+import { HeroHeadline } from "./hero-headline";
+import { HeroPitch } from "./hero-pitch";
 import "./landing.css";
 import { Brand, Nav } from "./nav";
 
@@ -302,11 +304,8 @@ export function LandingPage() {
         <div className="lp-hero">
           <HeroArticles />
           <section className="lp-hero__text">
-            <h1>Find the right reviewers, without the hunt.</h1>
-            <p>
-              PeerMatch reads your manuscript, finds researchers who have published on the topic, checks for conflicts
-              of interest, and gives you a ranked shortlist ready to invite.
-            </p>
+            <HeroHeadline />
+            <HeroPitch />
             <div className="lp-hero__actions">
               <Link href="/articles" className="lp-btn lp-btn--accent lp-btn--big">
                 Browse articles

@@ -1,7 +1,7 @@
 /* The landing page. Colors come from the design system where it has them. */
 
 .landing {
-  --surface: var(--pm-surface); --bg: var(--pm-page); --line: var(--pm-line); --line-strong: #C9D2E3;
+  --surface: var(--pm-surface); --bg: #fff; --line: var(--pm-line); --line-strong: #C9D2E3;
   --hero-a: var(--pm-ink); --primary: var(--pm-blue); --accent: var(--pm-sky);
   --ink: #1A2233; --heading: var(--pm-heading); --muted: var(--pm-muted);
   --ok: #138A5B; --warn: #C2410C;
@@ -9,7 +9,9 @@
   --tint-2: var(--pm-gray); --tint-2-ink: #2F3B52;
   --tint-3: #E2F1F3; --tint-3-ink: #155A63;
   --hb: #FFFFFF; --hb-ink: #14213A; --hb-btn: #1F4FD0; --hb-btn-ink: #fff;
-  font-family: var(--pm-font); font-size: 16.5px; line-height: 1.55; color: var(--ink); background: var(--bg);
+  font-family: var(--pm-font); font-size: 16.5px; line-height: 1.55; color: var(--ink);
+  /* Paper grain: ink-colored noise, drawn by the browser and tiled. */
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .08 0 0 0 0 .13 0 0 0 0 .23 .22 0 0 0 -.07'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)'/%3E%3C/svg%3E");
 }
 .landing section { scroll-margin-top: 62px; }   /* the height of the fixed menu */
 .landing :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
@@ -29,9 +31,32 @@
 .lp-av--3 { background: var(--tint-3); color: var(--tint-3-ink); }
 
 /* ---------- hero ---------- */
-.lp-hero { padding: 150px 24px 260px; position: relative; overflow: hidden; }
+.lp-hero { padding: 150px 24px 260px; position: relative; overflow-x: clip; }
 .lp-hero__text { position: relative; margin: 0 auto; text-align: center; }
 .lp-hero__text h1 { font-size: clamp(40px, 5.6vw, 68px); line-height: 1.04; font-weight: 800; margin: 0 0 20px; }
+/* When the page opens, the papers slide in, the headline glides up as its words fade in, then the rest follows. */
+.lp-hero__text h1 { animation: lp-glide 1.5s cubic-bezier(.22, 1, .36, 1) .1s backwards; }
+.lp-word { animation: lp-appear .9s ease-in-out calc(.1s + var(--place) * .09s) backwards; }
+@keyframes lp-glide { from { translate: 0 28px; } }
+@keyframes lp-appear { from { opacity: 0; } }
+.lp-hero__text > p { animation: lp-rise .6s ease-out .9s backwards; }
+.lp-hero__actions { animation: lp-rise .6s ease-out 1.1s backwards; }
+@keyframes lp-rise { from { opacity: 0; translate: 0 16px; } }
+/* Highlighter strokes, drawn left to right one after the other. */
+.lp-hero__text mark {
+  --stroke: #FFD466;
+  color: inherit; padding: 0 .04em; margin: 0 -.04em; border-radius: .06em;
+  background: linear-gradient(var(--stroke), var(--stroke)) 0 76% / 100% 46% no-repeat;
+  animation: lp-highlight .9s cubic-bezier(.65, 0, .35, 1) 1.1s backwards;
+}
+.lp-hero__text mark ~ mark { --stroke: #A9C8FF; animation-duration: .7s; animation-delay: 1.7s; }
+@keyframes lp-highlight { from { background-size: 0 46%; } }
+/* The pictures in the text pop in once the headline is highlighted. */
+.lp-pitch b { font-weight: 650; color: var(--hb-ink); white-space: nowrap; }
+.lp-pitch__art { display: inline-block; height: 1.3em; width: auto; vertical-align: -.3em; animation: lp-pop .35s cubic-bezier(.3, 1.6, .6, 1) 2.1s backwards; }
+.lp-pitch__art--page { transform: rotate(-6deg); }
+.lp-pitch b:nth-of-type(2) .lp-pitch__art { animation-delay: 2.3s; }
+.lp-pitch b:nth-of-type(3) .lp-pitch__art { animation-delay: 2.5s; }
 .lp-hero__text > p { margin: 0 auto 34px; }
 .lp-hero__actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
 .lp-demo { position: relative; max-width: 1080px; margin: -210px auto 0; padding: 0 24px; }
@@ -249,9 +274,24 @@
   .lp-tabs { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
   .lp-tabs button { white-space: nowrap; flex: none; }
 }
-.landing .lp-hero { background: var(--hb); color: var(--hb-ink); }
-.landing .lp-hero__text > p { color: var(--hb-ink); opacity: .82; }
-.landing .lp-hero__text .lp-btn--accent { background: var(--hb-btn); color: var(--hb-btn-ink); }
+.landing .lp-hero { color: var(--hb-ink); }
+.landing .lp-hero__text > p { color: color-mix(in srgb, var(--hb-ink) 82%, white); }
+/* A solid edge and a hard shadow. On hover the blue deepens, a glass reflection sweeps across, and the button moves into its shadow. */
+.landing .lp-hero__text .lp-btn--accent {
+  --glass: inset 0 0 0 1px transparent, inset 0 -14px 18px -8px transparent;
+  color: var(--hb-btn-ink);
+  background: linear-gradient(110deg, transparent 42%, rgba(120, 165, 255, .6) 50%, transparent 58%) 100% 0 / 300% 100% no-repeat var(--hb-btn);
+  border: 2px solid var(--hb-ink); box-shadow: 4px 4px 0 var(--hb-ink), var(--glass);
+  transition: transform .12s, box-shadow .35s, background-color .35s;
+}
+.landing .lp-hero__text .lp-btn--accent:hover {
+  --glass: inset 0 0 0 1px rgba(90, 140, 255, .45), inset 0 -14px 18px -8px rgba(90, 140, 255, .45);
+  filter: none; transform: translate(2px, 2px);
+  background-color: color-mix(in srgb, var(--hb-btn) 86%, var(--hb-ink)); background-position: 0 0;
+  box-shadow: 2px 2px 0 var(--hb-ink), var(--glass);
+  transition: transform .12s, box-shadow .35s, background-color .35s, background-position .8s ease-out;
+}
+.landing .lp-hero__text .lp-btn--accent:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--hb-ink), var(--glass); }
 .landing .lp-window { box-shadow: 0 18px 40px -12px rgba(10, 24, 48, .28); }
 
 /* ---------- footer ---------- */
@@ -286,8 +326,21 @@
 .landing .lp-hero__text { z-index: 1; }
 .landing svg text { font-family: var(--pm-font); font-weight: 600; }
 .landing .lp-hero__text { max-width: min(620px, 54vw); }
-.landing .lp-hero__text > p { font-size: 18px; }
+.landing .lp-hero__text > p { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.75; }
 .lp-article { position: absolute; overflow: visible; filter: drop-shadow(0 8px 10px rgba(20, 33, 58, .22)); }
+/* Papers slide in from their side of the page, then drift slowly. */
+.lp-article {
+  --from: -340px 60px; --turn: -30deg; --wait: .1s; --drift: 7s;
+  animation: lp-arrive 1s cubic-bezier(.2, .85, .3, 1) var(--wait) backwards, lp-drift var(--drift) ease-in-out calc(var(--wait) + 1s) infinite;
+}
+.lp-article:nth-of-type(even) { --from: 340px 60px; --turn: 30deg; --drift: 8.5s; }
+.lp-article:nth-of-type(n + 3) { --wait: .25s; }
+.lp-article:nth-of-type(n + 5) { --wait: .4s; }
+@keyframes lp-arrive { from { opacity: 0; translate: var(--from); rotate: var(--turn); } }
+@keyframes lp-drift { 50% { translate: 0 -12px; rotate: 2deg; } }
+@media (max-width: 700px) {
+  .lp-article:nth-of-type(n) { --from: 0 140px; }
+}
 @media (max-width: 700px) {
   .landing .lp-hero { padding-top: 110px; }
   .landing .lp-hero__text { max-width: none; }
