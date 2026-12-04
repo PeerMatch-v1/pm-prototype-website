@@ -18,7 +18,7 @@ const SKY = "#A9C6F5";
 const OCHRE = "#E0A030";
 
 // Invented people and articles.
-const ARTICLES: Article[] = [
+export const ARTICLES: Article[] = [
   {
     place: { left: "2%", top: 88, transform: "rotate(-9deg)" },
     title: ["Graph models for", "protein binding"],
@@ -67,9 +67,9 @@ const CURLS = [
   [136, 84, 17],
 ];
 
-const background = (person: Person) => (person.onNavy ? NAVY : SKY);
+export const background = (person: Person) => (person.onNavy ? NAVY : SKY);
 
-function Face({ skin, hair, look, glasses, onNavy }: Person) {
+export function Face({ skin, hair, look, glasses, onNavy }: Person) {
   return (
     <>
       {look === "long" && (

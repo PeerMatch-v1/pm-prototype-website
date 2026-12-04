@@ -24,7 +24,15 @@ const REVIEWERS = [
   { name: "Prof. Kenji Sato", initials: "KS", city: "Kyoto, Japan", lat: 35.0, lon: 135.8, match: 89 },
   { name: "Dr. Lucía Ferreira", initials: "LF", city: "São Paulo, Brazil", lat: -23.5, lon: -46.6, match: 87 },
   { name: "Dr. Jonas Brandt", initials: "JB", city: "Berlin, Germany", lat: 52.5, lon: 13.4, match: 86 },
-  { name: "Dr. Mei Lin Zhou", initials: "MZ", city: "Singapore", lat: 1.35, lon: 103.8, match: 88, conflict: "Co-author 2023" },
+  {
+    name: "Dr. Mei Lin Zhou",
+    initials: "MZ",
+    city: "Singapore",
+    lat: 1.35,
+    lon: 103.8,
+    match: 88,
+    conflict: "Co-author 2023",
+  },
 ];
 
 // world-map.svg is 290 by 110 degrees, from 135°W 68°N.
@@ -184,120 +192,110 @@ export function Demo() {
           <i />
           <span>app.peermatch · Submissions · New</span>
         </div>
-        <div className="lp-window__body">
-          <aside>
-            <a className="is-active">Submissions</a>
-            <a>Reviewers</a>
-            <a>Invitations</a>
-            <a>Settings</a>
-          </aside>
-          <div className={classes("lp-window__main lp-stage", !reducedMotion && cut !== null && cut)}>
-            <div className="lp-stage__head">
-              <div>
-                <small>New submission</small>
-                <h3>Find reviewers for a manuscript</h3>
-              </div>
-              <span className={classes("lp-status", demo.done && "is-on")}>
-                {demo.done && "6 recommended · 1 excluded"}
-              </span>
+        <div className={classes("lp-window__main lp-stage", !reducedMotion && cut !== null && cut)}>
+          <div className="lp-stage__head">
+            <div>
+              <small>New submission</small>
+              <h3>Find reviewers for a manuscript</h3>
             </div>
+            <span className={classes("lp-status", demo.done && "is-on")}>
+              {demo.done && "6 recommended · 1 excluded"}
+            </span>
+          </div>
 
-            <div className={classes("lp-collapse", demo.submitted && "is-collapsed")}>
-              <div>
-                <div className="lp-form">
-                  <div className={classes("lp-field lp-field--title", typingClass("title"))}>
-                    <label>Title</label>
-                    <p>
-                      {demo.title}
-                      {caret}
-                    </p>
-                  </div>
-                  <div className={classes("lp-field lp-field--abs", typingClass("abstract"))}>
-                    <label>Abstract</label>
-                    <p>
-                      {demo.abstract}
-                      {caret}
-                    </p>
-                  </div>
-                  <div className={classes("lp-field", typingClass("keywords"))}>
-                    <label>Keywords</label>
-                    <p className="lp-kw">
-                      {demo.keywords.map((keyword) => (
-                        <i key={keyword} className="lp-keyword">
-                          {keyword}
-                        </i>
-                      ))}
-                      <span>{demo.draft}</span>
-                      {caret}
-                    </p>
-                  </div>
-                  <div className="lp-form__foot">
-                    <span className="lp-toggle">Exclude conflicts</span>
-                    <span className="lp-toggle">Geographic diversity</span>
-                    <span className={classes("lp-find", demo.pressed && "is-pressed")}>Find reviewers →</span>
-                  </div>
+          <div className="lp-panes">
+            <div className={classes("lp-entry", demo.submitted && "is-out")}>
+              <div className="lp-form">
+                <div className={classes("lp-field lp-field--title", typingClass("title"))}>
+                  <label>Title</label>
+                  <p>
+                    {demo.title}
+                    {caret}
+                  </p>
                 </div>
-                <div className={classes("lp-progress", demo.searching && "is-on")}>
-                  <div className="lp-progress__bar">
-                    <i style={{ width: `${(demo.step / STEPS.length) * 100}%` }} />
-                  </div>
-                  <span>{STEPS[demo.step - 1]}</span>
+                <div className={classes("lp-field lp-field--abs", typingClass("abstract"))}>
+                  <label>Abstract</label>
+                  <p>
+                    {demo.abstract}
+                    {caret}
+                  </p>
+                </div>
+                <div className={classes("lp-field", typingClass("keywords"))}>
+                  <label>Keywords</label>
+                  <p className="lp-kw">
+                    {demo.keywords.map((keyword) => (
+                      <i key={keyword} className="lp-keyword">
+                        {keyword}
+                      </i>
+                    ))}
+                    <span>{demo.draft}</span>
+                    {caret}
+                  </p>
+                </div>
+                <div className="lp-form__foot">
+                  <span className="lp-toggle">Exclude conflicts</span>
+                  <span className="lp-toggle">Geographic diversity</span>
+                  <span className={classes("lp-find", demo.pressed && "is-pressed")}>Find reviewers →</span>
                 </div>
               </div>
-            </div>
-
-            <div className={classes("lp-summary", demo.submitted && "is-in")}>
-              <span className="lp-summary__icon">✓</span>
-              <div>
-                <b>{FORM.title}</b>
-                <small>Abstract · 4 keywords · Authors in Boston, USA</small>
+              <div className={classes("lp-progress", demo.searching && "is-on")}>
+                <div className="lp-progress__bar">
+                  <i style={{ width: `${(demo.step / STEPS.length) * 100}%` }} />
+                </div>
+                <span>{STEPS[demo.step - 1]}</span>
               </div>
-              <a>Edit</a>
             </div>
 
             <div className={classes("lp-results", demo.submitted && "is-in")}>
-              <div className="lp-map" style={{ aspectRatio: `${MAP.width} / ${MAP.height}` }}>
-                <svg
-                  className="lp-svg"
-                  viewBox={`0 0 ${MAP.width} ${MAP.height}`}
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <image href="/landing/world-map.svg" {...MAP} />
-                  {REVIEWERS.map((reviewer, i) => (
-                    <path
-                      key={reviewer.name}
-                      className={classes("lp-arc", reviewer.conflict && "is-coi", i < demo.shown && "is-in")}
-                      pathLength="1"
-                      d={arcTo(reviewer)}
-                    />
-                  ))}
-                </svg>
-                <div className="lp-pins">
-                  <span className={classes("lp-origin", demo.originShown && "is-in")} style={pinStyle(BOSTON)}>
-                    <i />
-                    <em>Authors · Boston</em>
-                  </span>
-                  {REVIEWERS.map((reviewer, i) => (
-                    <span
-                      key={reviewer.name}
-                      className={classes("lp-pin", reviewer.conflict && "is-coi", i < demo.shown && "is-in")}
-                      style={pinStyle(reviewer)}
-                    >
-                      <i />
-                    </span>
-                  ))}
+              <div>
+                <div className="lp-summary">
+                  <span className="lp-summary__icon">✓</span>
+                  <div>
+                    <b>{FORM.title}</b>
+                    <small>Abstract · 4 keywords · Authors in Boston, USA</small>
+                  </div>
+                  <a>Edit</a>
                 </div>
+                <div className="lp-map" style={{ aspectRatio: `${MAP.width} / ${MAP.height}` }}>
+                  <svg
+                    className="lp-svg"
+                    viewBox={`0 0 ${MAP.width} ${MAP.height}`}
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <image href="/landing/world-map.svg" {...MAP} />
+                    {REVIEWERS.map((reviewer, i) => (
+                      <path
+                        key={reviewer.name}
+                        className={classes("lp-arc", reviewer.conflict && "is-coi", i < demo.shown && "is-in")}
+                        pathLength="1"
+                        d={arcTo(reviewer)}
+                      />
+                    ))}
+                  </svg>
+                  <div className="lp-pins">
+                    <span className={classes("lp-origin", demo.originShown && "is-in")} style={pinStyle(BOSTON)}>
+                      <i />
+                      <em>Authors · Boston</em>
+                    </span>
+                    {REVIEWERS.map((reviewer, i) => (
+                      <span
+                        key={reviewer.name}
+                        className={classes("lp-pin", reviewer.conflict && "is-coi", i < demo.shown && "is-in")}
+                        style={pinStyle(reviewer)}
+                      >
+                        <i />
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <p className={classes("lp-stats", demo.done && "is-in")}>
+                  <b>6</b> recommended · <b>6</b> countries · <b>3</b> continents · <b>1</b> excluded for conflict
+                </p>
               </div>
-              <p className={classes("lp-stats", demo.done && "is-in")}>
-                <b>6</b> recommended · <b>6</b> countries · <b>3</b> continents · <b>1</b> excluded for conflict
-              </p>
               <div className="lp-reviewers">
                 {REVIEWERS.map(({ name, initials, city, match, conflict }, i) => (
-                  <div
-                    key={name}
-                    className={classes("lp-reviewer", conflict && "is-coi", i < demo.shown && "is-in")}
-                  >
+                  <div key={name} className={classes("lp-reviewer", conflict && "is-coi", i < demo.shown && "is-in")}>
                     <span className={`lp-av lp-av--${(i % 3) + 1}`}>{initials}</span>
                     <div>
                       <b>{name}</b>
@@ -309,8 +307,8 @@ export function Demo() {
                 ))}
               </div>
             </div>
-            <p className="lp-sample">Sample data</p>
           </div>
+          <p className="lp-sample">Sample data</p>
         </div>
       </div>
     </div>
