@@ -1,37 +1,19 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { Suspense, useEffect, useRef } from "react";
-import { Account } from "@/frontend/account/account";
+import { AppNav } from "@/frontend/app-nav";
 import { useExplorerAddress } from "./use-explorer-address";
 
 /** The bar on top of the articles, with the search. */
 export function ArticlesNav() {
   return (
-    <header className="ar-nav pm-on-ink">
-      <Link className="pm-brand" href="/">
-        <Image src="/logo.jpeg" alt="" width={36} height={36} />
-        PeerMatch
-      </Link>
-      <nav aria-label="Main">
-        <Link href="/articles" aria-current="page">
-          Articles
-        </Link>
-        <Link href="/#how-it-works">How it works</Link>
-        <Link href="/#faq">FAQ</Link>
-      </nav>
+    <AppNav current="/articles">
       <div className="ar-nav__search">
         <Suspense>
           <Search />
         </Suspense>
       </div>
-      <div className="ar-nav__account">
-        <Suspense>
-          <Account />
-        </Suspense>
-      </div>
-    </header>
+    </AppNav>
   );
 }
 

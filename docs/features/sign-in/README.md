@@ -2,14 +2,14 @@
 feature: sign-in
 status: active
 created: 2026-12-03
-updated: 2026-12-03
-spec: "#1"
-milestone: "Project foundations"
+updated: 2026-12-04
+spec: "#14"
+milestone: "Reviewer shortlist"
 ---
 
 # Sign-in
 
-Users sign in with their Google account at `/sign-in`. Nothing in the app requires it yet: the landing page and the articles are public.
+Users sign in with their Google account at `/sign-in`. [Submissions](../reviewer-shortlist/README.md) require it. The landing page and the articles are public.
 
 ## How it works
 
@@ -26,7 +26,7 @@ Users stay signed in until they sign out or the session expires.
 
 ## Example
 
-| | Top of the Articles screen |
+| | Top of the app's pages |
 |---|---|
 | Signed out | **Sign in** |
 | Signed in | ana@example.com, **Sign out** |
@@ -34,6 +34,7 @@ Users stay signed in until they sign out or the session expires.
 ## Rules and limits
 
 - Google is the only method.
+- Signing in always leads to the articles, even when the user was asked to sign in on another page.
 - Neon's shared Google credentials are for development. Set up our own before the site is public.
 - Cancelling on Google's page may show an error from Neon instead of returning to the app. This was seen in a simulated cancel with the shared credentials.
 

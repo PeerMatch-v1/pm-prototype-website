@@ -1,5 +1,12 @@
 # Changelog: Sign-in
 
+## 2026-12-04: Reviewer shortlist
+
+- Spec: #14 (milestone "Reviewer shortlist")
+- Tickets: #15
+- Submissions require signing in, and their pages ask for it.
+- The account also appears on the submission pages.
+
 ## 2026-12-03: Project foundations
 
 - Spec: #1 (milestone "Project foundations")
