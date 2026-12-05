@@ -23,7 +23,11 @@ export function AppNav({ current, children }: { current?: string; children?: Rea
             {name}
           </Link>
         ))}
-        <Link className="ar-nav__about" href="/#how-it-works">
+        <Link
+          className="ar-nav__about"
+          href="/how-it-works"
+          aria-current={current === "/how-it-works" ? "page" : undefined}
+        >
           How it works
         </Link>
         <Link className="ar-nav__about" href="/#faq">
