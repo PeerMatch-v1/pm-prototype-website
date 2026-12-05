@@ -7,7 +7,7 @@ import { HeroHeadline } from "./hero-headline";
 import { HeroPitch } from "./hero-pitch";
 import { HowItWorks } from "./how-it-works";
 import "./landing.css";
-import { Brand, Nav } from "./nav";
+import { Nav } from "./nav";
 import { Reveal } from "./reveal";
 import { WorldSection } from "./world-section";
 
@@ -240,50 +240,6 @@ function Contact() {
   );
 }
 
-function Footer() {
-  return (
-    <footer className="lp-footer">
-      <div className="lp-footer__in lp-footer__main">
-        <div>
-          <h2>Your next reviewer is one manuscript away.</h2>
-          <p>Free for your first 50 submissions. No credit card.</p>
-          <div className="lp-footer__actions">
-            <Link href="/articles" className="lp-btn lp-btn--big lp-btn--white">
-              Browse articles
-            </Link>
-          </div>
-        </div>
-        <nav className="lp-footer__cols" aria-label="Footer">
-          <div>
-            <b>Product</b>
-            <a href="#expertise-matching">Expertise matching</a>
-            <a href="#conflict-checks">Conflict checks</a>
-            <a href="#workload">Workload</a>
-          </div>
-          <div>
-            <b>Solutions</b>
-            <a href="#solutions">Journals</a>
-            <a href="#solutions">Conferences</a>
-            <a href="#solutions">Funding agencies</a>
-            <a href="#solutions">Thesis committees</a>
-          </div>
-          <div>
-            <b>Company</b>
-            <a>About</a>
-            <a href="#contact">Contact</a>
-            <a>Privacy</a>
-            <a>Terms</a>
-          </div>
-        </nav>
-      </div>
-      <div className="lp-footer__in lp-footer__end">
-        <Brand />
-        <span>© PeerMatch</span>
-      </div>
-    </footer>
-  );
-}
-
 export function LandingPage() {
   return (
     <div className="landing">
@@ -314,7 +270,6 @@ export function LandingPage() {
         <Questions />
         <Contact />
       </main>
-      <Footer />
     </div>
   );
 }
