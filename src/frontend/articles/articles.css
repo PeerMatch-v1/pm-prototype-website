@@ -210,7 +210,9 @@
   .ar-article > nav .ar-article__back { display: block; }
 }
 @media (max-width: 1240px) {
-  .ar-nav .ar-nav__about { display: none; }
+  /* With the search in the bar, the links get a row of their own sooner. */
+  .ar-nav:has(.ar-nav__search) { flex-wrap: wrap; }
+  .ar-nav:has(.ar-nav__search) nav { order: 1; flex: 1 0 100%; }
 }
 @media (max-width: 1000px) {
   /* The bubbles go above the world. */

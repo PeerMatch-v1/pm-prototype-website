@@ -6,7 +6,7 @@ import { SignInBadge } from "./sign-in-badge";
 
 const LINKS = [
   { label: "Product", href: "#product" },
-  { label: "How it works", href: "#how-it-works" },
+  { label: "How it works", href: "/how-it-works" },
   { label: "Solutions", href: "#solutions" },
   { label: "FAQ", href: "#faq" },
 ];
@@ -31,6 +31,7 @@ function onScroll(update: () => void) {
 /** The link to the section being read: the last one that reached the upper part of the window. */
 function currentHref() {
   return LINKS.findLast(({ href }) => {
+    if (!href.startsWith("#")) return false;
     const section = document.querySelector(href);
     return section && section.getBoundingClientRect().top < window.innerHeight * 0.4;
   })?.href;
