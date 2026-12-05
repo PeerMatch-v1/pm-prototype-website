@@ -309,6 +309,8 @@
 .lp-faq summary::after { content: ""; flex: none; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(#fff, #fff) center / 12px 2px no-repeat, linear-gradient(#fff, #fff) center / 2px 12px no-repeat, var(--hb-ink); transition: background-size .2s; }
 .lp-faq details[open] summary::after { background-size: 12px 2px, 2px 0, auto; }
 .lp-faq details p { margin: 0; padding: 0 20px 20px; color: var(--ink); }
+.lp-contact { padding: 24px 14px 56px; }
+.lp-contact .lp-btn { display: inline-block; margin-top: 24px; background: var(--primary); color: #fff; }
 @media (max-width: 900px) {
   .lp-feature, .lp-panel, .lp-faq__grid { grid-template-columns: 1fr; }
   .lp-feature--rev .lp-feature__text { order: 0; }

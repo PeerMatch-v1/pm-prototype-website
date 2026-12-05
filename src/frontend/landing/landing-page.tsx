@@ -225,6 +225,20 @@ function Questions() {
   );
 }
 
+function Contact() {
+  return (
+    <section className="lp-contact" id="contact">
+      <div className="lp-head">
+        <h2>Need help?</h2>
+        <p className="lp-lede">Send us your question or tell us what went wrong.</p>
+        <a className="lp-btn lp-btn--big" href="mailto:contact@peermatch.com.br">
+          contact@peermatch.com.br
+        </a>
+      </div>
+    </section>
+  );
+}
+
 function Footer() {
   return (
     <footer className="lp-footer">
@@ -255,7 +269,7 @@ function Footer() {
           <div>
             <b>Company</b>
             <a>About</a>
-            <a>Contact</a>
+            <a href="#contact">Contact</a>
             <a>Privacy</a>
             <a>Terms</a>
           </div>
@@ -296,6 +310,7 @@ export function LandingPage() {
           <AudienceTabs />
         </section>
         <Questions />
+        <Contact />
       </main>
       <Footer />
     </div>
