@@ -28,6 +28,10 @@ export const submission = pgTable(
     // The options behind the saved shortlist.
     articleCount: integer("article_count").notNull(),
     reviewersPerArticle: integer("reviewers_per_article").notNull(),
+    // All null when reviewers could be anywhere.
+    rangeLatitude: doublePrecision("range_latitude"),
+    rangeLongitude: doublePrecision("range_longitude"),
+    rangeKilometers: integer("range_kilometers"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [index("submission_userId_idx").on(table.userId)],

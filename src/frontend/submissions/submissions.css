@@ -15,9 +15,12 @@
 .su-found button:focus-visible { outline-offset: -3px; }
 .su-found b { color: var(--pm-heading); font-size: 16px; font-weight: 600; }
 .su-found span { overflow: hidden; color: var(--pm-muted); text-overflow: ellipsis; white-space: nowrap; }
-.su-options { display: flex; flex-wrap: wrap; gap: 14px; }
+.su-options { display: flex; flex-wrap: wrap; align-items: start; gap: 14px; }
 .su-options label { flex: 1 1 200px; display: grid; gap: 6px; color: var(--pm-heading); font-size: 14px; font-weight: 600; }
 .su-options select { font-weight: 400; }
+.su-range { flex: 1 1 200px; display: grid; gap: 6px; align-content: start; justify-items: start; font-size: 14px; }
+.su-range label { justify-self: stretch; }
+.su-range b { color: var(--pm-heading); font-weight: 600; }
 
 /* ---------- submissions ---------- */
 .su-submissions { max-width: 760px; margin: 0 auto; padding: clamp(20px, 4vw, 36px); border-radius: 12px; background: #fff; }

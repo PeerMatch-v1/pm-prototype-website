@@ -19,6 +19,27 @@ export type NewSubmission = {
 
 export type SavedSubmission = Omit<NewSubmission, "userId"> & { id: string };
 
+type OptionColumns = Pick<
+  typeof submission.$inferSelect,
+  "articleCount" | "reviewersPerArticle" | "rangeLatitude" | "rangeLongitude" | "rangeKilometers"
+>;
+
+const columnsFrom = ({ articles, reviewersPerArticle, range }: Options): OptionColumns => ({
+  articleCount: articles,
+  reviewersPerArticle,
+  // Null, because Drizzle keeps the old value of a column that is undefined.
+  rangeLatitude: range?.latitude ?? null,
+  rangeLongitude: range?.longitude ?? null,
+  rangeKilometers: range?.kilometers ?? null,
+});
+
+function optionsFrom(columns: OptionColumns): Options {
+  const { articleCount: articles, reviewersPerArticle, rangeLatitude, rangeLongitude, rangeKilometers } = columns;
+  if (rangeLatitude === null || rangeLongitude === null || rangeKilometers === null) return { articles, reviewersPerArticle };
+  const range = { latitude: rangeLatitude, longitude: rangeLongitude, kilometers: rangeKilometers };
+  return { articles, reviewersPerArticle, range };
+}
+
 function insertAuthors(submissionId: string, authors: NewSubmission["authors"]) {
   if (authors.length === 0) return [];
   return [
@@ -36,9 +57,8 @@ function insertShortlist(submissionId: string, shortlist: Shortlisted[]) {
 /** Saves a submission with its shortlist, and returns its id. */
 async function create({ options, authors, shortlist, ...values }: NewSubmission) {
   const id = crypto.randomUUID();
-  const { articles: articleCount, reviewersPerArticle } = options;
   await db.batch([
-    db.insert(submission).values({ id, ...values, articleCount, reviewersPerArticle }),
+    db.insert(submission).values({ id, ...values, ...columnsFrom(options) }),
     ...insertAuthors(id, authors),
     ...insertShortlist(id, shortlist),
   ]);
@@ -79,19 +99,17 @@ async function find(userId: string, id: string): Promise<SavedSubmission | undef
   ]);
   if (!saved) return undefined;
 
-  const { articleCount, reviewersPerArticle, ...values } = saved;
-  return { ...values, options: { articles: articleCount, reviewersPerArticle }, authors, shortlist };
+  return { ...saved, options: optionsFrom(saved), authors, shortlist };
 }
 
 type Run = Pick<SavedSubmission, "embedding" | "embeddingModel" | "options" | "shortlist">;
 
 /** Replaces the shortlist of a submission, with what it came from. */
 async function replaceShortlist(id: string, { embedding, embeddingModel, options, shortlist }: Run) {
-  const { articles: articleCount, reviewersPerArticle } = options;
   await db.batch([
     db
       .update(submission)
-      .set({ embedding, embeddingModel, articleCount, reviewersPerArticle })
+      .set({ embedding, embeddingModel, ...columnsFrom(options) })
       .where(eq(submission.id, id)),
     db.delete(shortlistedReviewer).where(eq(shortlistedReviewer.submissionId, id)),
     ...insertShortlist(id, shortlist),
