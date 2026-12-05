@@ -26,7 +26,7 @@ const COLUMNS = [
   {
     title: "Learn",
     links: [
-      { label: "How it works", href: "/#how-it-works" },
+      { label: "How it works", href: "/how-it-works" },
       { label: "Who it's for", href: "/#solutions" },
       { label: "FAQ", href: "/#faq" },
       { label: "Contact", href: "/#contact" },

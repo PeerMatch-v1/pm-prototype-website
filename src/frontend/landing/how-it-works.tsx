@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { ARTICLES } from "./hero-articles";
 import { Reveal } from "./reveal";
@@ -131,6 +132,9 @@ export function HowItWorks() {
           Invitations go out from your own editorial address.
         </Step>
       </ol>
+      <p className="lp-how__more">
+        <Link href="/how-it-works">See how PeerMatch is built →</Link>
+      </p>
     </section>
   );
 }

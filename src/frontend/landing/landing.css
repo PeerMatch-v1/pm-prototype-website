@@ -274,6 +274,9 @@
 .lp-how b { font-family: var(--pm-font-title); font-size: 20px; color: var(--heading); }
 .lp-how b::before { content: counter(step) ". "; }
 .lp-how p { color: var(--muted); margin: 6px auto 0; max-width: 280px; }
+.lp-how__more { margin-top: 48px !important; max-width: none !important; text-align: center; }
+.lp-how__more a { font-weight: 600; color: var(--primary); }
+.lp-how__more a:hover { text-decoration: underline; }
 /* The arrow from one step to the next. */
 .lp-how li + li .lp-how__scene::before { content: ""; position: absolute; right: calc(100% + 12px); top: 50%; width: 34px; border-top: 2px dashed var(--hb-ink); }
 .lp-how li + li .lp-how__scene::after { content: ""; position: absolute; right: calc(100% + 11px); top: calc(50% - 4px); width: 8px; height: 8px; border: solid var(--hb-ink); border-width: 2px 2px 0 0; rotate: 45deg; }
