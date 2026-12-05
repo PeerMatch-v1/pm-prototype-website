@@ -1,134 +1,71 @@
 # PeerMatch
 
-PeerMatch helps find reviewers for a scientific article. It compares the text of an unpublished article with articles that are already published, and recommends the authors whose work is closest to it.
+PeerMatch recommends reviewers for a scientific article. You enter the title, abstract, and keywords, and it suggests researchers who have published on the same subject.
 
-```mermaid
-flowchart LR
-  S[Unpublished article] --> M[Compare the text]
-  P[(Published articles)] --> M
-  M --> R[Ranked list of reviewers]
-  R --> C[Refine it in a chat]
-```
+Finding reviewers usually means reading through titles, abstracts, and researchers' profiles by hand. PeerMatch does that search for you and shows why it chose each person.
 
-This repository is the website prototype. It is still being built:
-
-| Feature | Status |
-|---|---|
-| Browse published articles, as a list or a map | Available |
-| Sign in with Google | Available |
-| Submit an article and get a list of reviewers | In progress |
-| Refine the list in a chat | Planned |
-
-## Architecture
-
-PeerMatch is one [Next.js](https://nextjs.org) app, split into a frontend and a backend that communicate only over HTTP. The backend has three domains on top of a shared kernel. Each arrow points to what a part uses.
+## How it works
 
 ```mermaid
 flowchart TD
-  F["Frontend<br/>pages and components"] -->|HTTP| E["API endpoints<br/>/api/v1"]
-
-  subgraph B [Backend]
-    E --> A["Assistant<br/>the chat"]
-    E --> R["Recommendations<br/>submitted articles and their reviewers"]
-    E --> C["Corpus<br/>published articles and their authors"]
-    A --> R
-    A --> C
-    R --> C
-    A & R & C --> K["Kernel<br/>database, AI models, sign-in"]
-  end
-
-  K --> DB[(Neon Postgres)]
-  K --> NA[Neon Auth]
-  K --> OR["OpenRouter<br/>AI models"]
+  A["📄 You enter your article"] --> B["🔍 PeerMatch finds the published articles<br/>closest in meaning"]
+  B --> C["🚫 It leaves out your article's authors<br/>and their co-authors"]
+  C --> D["⭐ It picks the author with the best score<br/>from each article"]
+  D --> E["👥 You get a ranked list of reviewers"]
 ```
 
-### Where things are
+To choose among the authors of a published article, PeerMatch gives each one a score:
 
-```text
-src/
-  app/                 pages and layouts
-    api/               API endpoints
-  frontend/            components and browser code
-  contract/            request and response formats, shared by both sides
-  backend/
-    corpus/            published articles and their authors
-    recommendations/   submitted articles and their reviewers
-    assistant/         the chat
-    kernel/            database, AI models, and sign-in
-seed/                  command that imports published articles
-drizzle/               database migrations
-docs/                  documentation
-```
+| What counts | Points |
+|---|---|
+| Their place in the list of authors (the first author gets the most) | up to 50 |
+| Their highest degree | up to 30 |
+| How much they have published | up to 20 |
+
+The list is ordered by how close each reviewer's article is to yours.
+
+> PeerMatch is a prototype. You can already browse the published articles. Reviewer recommendations are being built, and a chat to refine the list comes next.
+
+## Where it comes from
+
+The idea behind PeerMatch, recommending reviewers by comparing texts, comes from this research article:
+
+> L. Sanner, W. R. Pedroso Conti, and A. L. Vizine Pereira. [A Text Mining-Based Framework for Academic Reviewer Recommendation](https://periodicos.unifesp.br/jsse/article/view/22662/version/18834). *Journal of Science & Sustainable Engineering*, 2026.
+
+The article used TF-IDF, a standard technique that compares the words in each text. PeerMatch keeps the same foundation and replaces that technique with state-of-the-art AI models, which compare what the texts mean.
+
+## Technologies
+
+| Used for | Technology |
+|---|---|
+| Website | Next.js, React, TypeScript, Tailwind CSS |
+| Database | Neon Postgres, Drizzle |
+| Sign-in | Neon Auth |
+| AI models | OpenRouter, LangChain |
 
 ## Run it locally
 
-You need:
-
-- [Node.js](https://nodejs.org) 24
-- A [Neon](https://neon.com) project with Neon Auth turned on
-- An [OpenRouter](https://openrouter.ai) API key
-
-1. Clone the repository and install the dependencies:
-
-   ```sh
-   git clone https://github.com/PeerMatch-v1/pm-prototype-website.git
-   cd pm-prototype-website
-   npm install
-   ```
-
-2. Create your settings file, then replace the placeholders in `.env.local`. Comments in the file explain each value.
-
-   ```sh
-   cp .env.example .env.local
-   ```
-
-3. Create the database tables. Neon Auth must already be on, because some tables refer to its users.
-
-   ```sh
-   npm run db:migrate
-   ```
-
-4. Start the app and open http://localhost:3000:
-
-   ```sh
-   npm run dev
-   ```
-
-### Add articles
-
-The app starts with no articles. The script that collects ours isn't public yet, but you can import your own from a folder with two files:
-
-| File | Contains |
-|---|---|
-| `corpus.json` | Articles, authors, institutions, and topics, with the links between them |
-| `embeddings.json` | The name of an embedding model, and 1,536 numbers for each article that represent its text |
-
-The exact fields are in [`seed/read-run.ts`](./seed/read-run.ts). To import the folder:
+You need [Node.js](https://nodejs.org) 24, a [Neon](https://neon.com) project with Neon Auth turned on, and an [OpenRouter](https://openrouter.ai) API key.
 
 ```sh
-npm run db:seed -- path/to/folder
+git clone https://github.com/PeerMatch-v1/pm-prototype-website.git
+cd pm-prototype-website
+npm install
+cp .env.example .env.local
 ```
 
-The command checks both files before it saves anything.
+Fill in `.env.local`, then create the database tables and start the app:
+
+```sh
+npm run db:migrate
+npm run dev
+```
+
+Open http://localhost:3000. The app starts with no articles, and the script that collects ours isn't public yet. To import your own, put them in the format that [`seed/read-run.ts`](./seed/read-run.ts) reads and run `npm run db:seed -- path/to/folder`.
 
 ## Contributing
 
-Open an issue to report a problem or suggest a change. Before you open a pull request, run the same checks as CI:
-
-```sh
-npm run lint
-npm test
-npm run build
-```
-
-Commit messages and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
-
-## Learn more
-
-- [Architecture](./docs/architecture.md): the rules each part of the code follows
-- [Features](./docs/features/README.md): what each feature does and how it works
-- [Decisions](./docs/adr/): why the project is built this way
-- [Glossary](./GLOSSARY.md): the terms used in the code and docs
+Issues and pull requests are welcome. Before opening a pull request, run `npm run lint`, `npm test`, and `npm run build`. To find your way around the code, start with the [architecture](./docs/architecture.md).
 
 ## License
 
