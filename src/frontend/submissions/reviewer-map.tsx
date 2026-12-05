@@ -12,6 +12,31 @@ const CLOSEST_FIT = 7;
 const FARTHEST = 0;
 const ZOOM_STEP = 0.5;
 
+const MAPTILER_KEY = process.env.NEXT_PUBLIC_MAPTILER_KEY;
+const OSM_CREDIT = '<a href="https://www.openstreetmap.org/copyright">&copy; OpenStreetMap contributors</a>';
+
+/** MapTiler's map, or OpenStreetMap's own when there is no key. */
+function addBackground(map: L.Map) {
+  if (!MAPTILER_KEY) {
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: OSM_CREDIT }).addTo(map);
+    return;
+  }
+  L.tileLayer(`https://api.maptiler.com/maps/streets-v4/256/{z}/{x}/{y}{r}.png?key=${MAPTILER_KEY}`, {
+    maxZoom: 19,
+    attribution: `<a href="https://www.maptiler.com/copyright/">&copy; MapTiler</a> ${OSM_CREDIT}`,
+  }).addTo(map);
+
+  // MapTiler's free plan requires its logo.
+  const logo = new L.Control({ position: "bottomleft" });
+  logo.onAdd = () => {
+    const link = L.DomUtil.create("a", "su-map__logo");
+    link.href = "https://www.maptiler.com";
+    link.innerHTML = '<img src="https://api.maptiler.com/resources/logo.svg" alt="MapTiler">';
+    return link;
+  };
+  logo.addTo(map);
+}
+
 /** The space taken by what lies over the map: the legend, the buttons and, on large maps, the selected reviewer. */
 function covered({ x: width }: L.Point) {
   if (width < SMALL_MAP) return { topLeft: L.point(20, 55), bottomRight: L.point(20, 40) };
@@ -75,10 +100,7 @@ export default function ReviewerMap({ reviewers, selected, onSelect }: Props) {
   useEffect(() => {
     // The wheel scrolls the page, which goes on below the map.
     const created = L.map(box.current!, { zoomControl: false, scrollWheelZoom: false, minZoom: FARTHEST, zoomSnap: ZOOM_STEP });
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(created);
+    addBackground(created);
     map.current = created;
     return () => {
       created.remove();

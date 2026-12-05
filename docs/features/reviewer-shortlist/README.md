@@ -2,9 +2,9 @@
 feature: reviewer-shortlist
 status: active
 created: 2026-12-04
-updated: 2026-12-04
-spec: "#14"
-milestone: "Reviewer shortlist"
+updated: 2026-12-05
+spec: "none (PR #31)"
+milestone: "none"
 ---
 
 # Reviewer shortlist
@@ -91,6 +91,7 @@ Everything here is data from the corpus. No text is written by a model.
 - The reasons come from the current corpus, so they can change after an import even when the shortlist doesn't.
 - The list can be filtered by match, country, or education, one at a time.
 - A reviewer's place on the map is the first institution with a known location that they had on the article. Reviewers without one appear only in the list.
+- The map shows MapTiler's streets style when the site has a MapTiler key, and OpenStreetMap otherwise. See [Map](./technical.md#map).
 - About two thirds of the authors have no education on record, so a good reviewer can lose to a co-author with a fuller record.
 - The match limits are a first guess, to be adjusted with real submissions.
 

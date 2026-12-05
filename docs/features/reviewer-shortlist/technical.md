@@ -29,7 +29,7 @@ A failed embedding saves nothing. The submission and its shortlist are saved tog
 | `shared-terms.ts` | Finds the terms to highlight |
 | `embed.ts` | Embeds a submission |
 
-The screens are in `src/frontend/submissions/`. The map uses Leaflet with OpenStreetMap. `submissions.test.ts` tests the use cases with fakes for the repository, the corpus, and the embeddings.
+The screens are in `src/frontend/submissions/`. The map is in `reviewer-map.tsx` (see [Map](#map)). `submissions.test.ts` tests the use cases with fakes for the repository, the corpus, and the embeddings.
 
 ## Comparing
 
@@ -45,6 +45,28 @@ ORCID titles are free text in several languages, such as "PhD", "Doutorado", or 
 ## Shared terms
 
 A term is highlighted when both texts use it, at most 12% of the articles do, and at least a quarter of those have it in their keywords. This keeps "lipase" and drops "benefit".
+
+## Map
+
+Leaflet places the pins and handles zoom. The tiles under them depend on `NEXT_PUBLIC_MAPTILER_KEY`:
+
+```mermaid
+flowchart LR
+  K{"NEXT_PUBLIC_MAPTILER_KEY set?"} -->|yes| M["MapTiler streets-v4 tiles<br/>MapTiler logo, bottom left<br/>© MapTiler © OpenStreetMap contributors"]
+  K -->|no| O["OpenStreetMap tiles<br/>© OpenStreetMap contributors"]
+```
+
+| | With a key | Without a key |
+|---|---|---|
+| Tiles | `https://api.maptiler.com/maps/streets-v4/256/{z}/{x}/{y}{r}.png?key=…` | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` |
+| Retina | `@2x` tiles on high-density screens | Not available |
+| Logo | Required on MapTiler's free plan | None |
+
+- The key is read in the browser, so it is a `NEXT_PUBLIC_` variable and not part of `env.ts` ([architecture](../../architecture.md#rules)). Next.js writes it into the browser code at build time: after changing it, restart `npm run dev` or redeploy.
+- Visitors can see the key. Restrict it to the site's domains in MapTiler, and use a separate key for `localhost`. A request from a domain that isn't allowed gets `403` and an "Invalid key" tile.
+- The value must be the key alone. Any text after it on the same line becomes part of the key, and MapTiler rejects it.
+- MapTiler's free plan allows 100,000 requests a month, and the tiles stop until the next month after that. It is meant for prototypes and non-commercial use.
+- Leaflet blends tiles with `mix-blend-mode: plus-lighter`, which draws light lines between them at half zoom levels. `submissions.css` turns the blending off.
 
 ## Data
 

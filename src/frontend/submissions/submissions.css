@@ -50,7 +50,10 @@
 /* ---------- map ---------- */
 .su-map { position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; }
 .su-map__canvas { height: 100%; font-family: var(--pm-font); }
-.su-map .leaflet-tile-pane { filter: saturate(.6) brightness(1.04); }
+/* Leaflet blends the tiles, which draws lines between them at half zoom levels. */
+.su-map .su-map__canvas img.leaflet-tile { mix-blend-mode: normal; }
+.su-map .su-map__logo { margin: 0 0 4px 12px; }
+.su-map__logo img { display: block; height: 20px; }
 .su-map .su-pin { border-radius: 50%; }
 .su-pin span { display: grid; place-items: center; height: 100%; border: 2px solid #fff; border-radius: 50%; font-size: 12px; font-weight: 700; }
 .su-pin[aria-pressed="true"] span { scale: 1.35; box-shadow: 0 0 0 3px var(--pm-blue); }
