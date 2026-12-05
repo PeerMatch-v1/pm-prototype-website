@@ -9,6 +9,7 @@
   --pm-blue-dark: #1849B0;    /* hover and pressed */
   --pm-blue-soft: #E5EDFD;    /* selected rows, keywords */
   --pm-sky: #8DB8FF;          /* accents on ink only */
+  --pm-yellow: #FFD466;       /* highlights, and the second color of hard buttons */
 
   /* color: text and surfaces */
   --pm-heading: #0F1E3D;
@@ -83,6 +84,13 @@
 .pm-btn:disabled { background: var(--pm-gray); border-color: transparent; color: var(--pm-muted); cursor: not-allowed; }
 .pm-btn.is-busy::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: pm-spin .8s linear infinite; }
 @keyframes pm-spin { to { transform: rotate(1turn); } }
+/* Hard: a solid edge and a hard shadow, as on the landing hero. It presses into its shadow. */
+.pm .pm-btn--hard { border: 2px solid var(--pm-heading); box-shadow: 4px 4px 0 var(--pm-heading); transition: transform .12s, box-shadow .2s, background-color .2s; }
+.pm .pm-btn--hard:hover { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--pm-heading); }
+.pm .pm-btn--hard:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--pm-heading); }
+.pm .pm-btn--hard:disabled { transform: none; box-shadow: 4px 4px 0 var(--pm-heading); }
+.pm .pm-btn--yellow { background: var(--pm-yellow); color: var(--pm-ink); }
+.pm .pm-btn--yellow:hover { background: #FFC933; }
 
 /* ---------- fields ---------- */
 .pm-field { display: grid; gap: 6px; }
