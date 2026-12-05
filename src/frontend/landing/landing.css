@@ -499,3 +499,19 @@
 @media (prefers-reduced-motion: reduce) {
   .landing *, .landing *::before, .landing *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- the corpus on the world (PROTOTYPE) ---------- */
+.lp-world { padding: 96px 24px 40px; }
+.lp-world__stats { display: flex; justify-content: center; gap: clamp(20px, 5vw, 64px); margin: -12px 0 28px; color: var(--muted); font-size: 15px; }
+.lp-world__stats b { display: block; color: var(--heading); font: 800 clamp(28px, 3vw, 38px)/1.1 var(--pm-font-title); text-align: center; }
+.lp-world__stats span { text-align: center; }
+.lp-world__frame { position: relative; max-width: 1180px; height: min(620px, 72vh); margin: 0 auto; overflow: hidden; border: 2px solid var(--hb-ink); border-radius: 18px; background: #F4F6F9; box-shadow: 6px 6px 0 var(--hb-ink); }
+.lp-world__modes { position: absolute; z-index: 2; top: 16px; left: 50%; translate: -50%; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 6px 18px -8px rgba(10, 24, 48, .3); }
+.lp-world__modes button { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 600 14px var(--pm-font); white-space: nowrap; cursor: pointer; }
+.lp-world__modes button[aria-pressed="true"] { background: var(--hb-ink); color: #fff; }
+.lp-world__modes i { width: 10px; height: 3px; border-radius: 2px; }
+.lp-world__caption { position: absolute; z-index: 2; left: 16px; bottom: 16px; max-width: calc(100% - 120px); margin: 0; padding: 8px 14px; border-radius: 10px; background: rgba(255, 255, 255, .95); box-shadow: 0 0 0 1px var(--line); color: var(--heading); font-size: 14px; font-weight: 600; }
+@media (max-width: 700px) {
+  .lp-world__modes { left: 12px; right: 12px; translate: none; overflow-x: auto; }
+  .lp-world__modes button { padding: 7px 12px; font-size: 13px; }
+}
