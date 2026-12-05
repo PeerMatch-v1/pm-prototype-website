@@ -1,4 +1,8 @@
+import { z } from "zod";
 import type { embeddings } from "../kernel/ai";
+import { EMBEDDING_DIMENSIONS } from "../kernel/embedding-dimensions";
+
+const embeddingOutput = z.array(z.number()).length(EMBEDDING_DIMENSIONS);
 
 export type Embeddings = Pick<typeof embeddings, "model" | "embedQuery">;
 
@@ -14,7 +18,7 @@ type Text = { title: string; abstract: string; keywords: string[] };
 export async function embed({ title, abstract, keywords }: Text, embeddings: Embeddings) {
   const text = [title, abstract, keywords.join(", ")].join("\n\n");
   try {
-    return await embeddings.embedQuery(text);
+    return embeddingOutput.parse(await embeddings.embedQuery(text));
   } catch (error) {
     throw new EmbeddingFailed(error);
   }

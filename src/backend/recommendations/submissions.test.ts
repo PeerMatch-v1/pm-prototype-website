@@ -25,7 +25,7 @@ let saved: Map<string, SavedSubmission & { userId: string }>;
 const corpus = {
   rankArticles: async (_embedding: number[], model: string) =>
     articles.filter((article) => (article.model ?? MODEL) === model).sort((a, b) => b.match - a.match),
-  findAuthorsById: async (ids: string[]) => ids.map((id) => ({ id, name: id })),
+  findAuthorsById: async (ids: string[]) => ids.toSorted().map((id) => ({ id, name: id })),
   findCoAuthorIds: async (ids: string[]) =>
     articles.map(({ authors }) => authors.map(nameOf)).filter((authors) => authors.some((name) => ids.includes(name))).flat(),
   measureTerms: async (terms: string[]) => termUses.filter(({ term }) => terms.includes(term)),
@@ -55,7 +55,7 @@ const embeddings = {
   embedQuery: async (text: string) => {
     if (embeddingFails) throw new Error("OpenRouter is down");
     embedded.push(text);
-    return [1, 0];
+    return new Array<number>(1536).fill(0);
   },
 };
 
@@ -226,7 +226,7 @@ describe("choosing among an article's authors", () => {
     ["masters", ["Mestre", "Mestrado em Química", "M.Sc.", "Master's degree", "MS"]],
     ["other", ["Bacharel", "Chemical Engineer", "PhD student", "Doutorando", "Mestranda", "MBA"]],
     [null, [" "]],
-  ])("reads the degree %s from what people recorded", async (education, titles) => {
+  ])("reads the education level %s from what people recorded", async (education, titles) => {
     articles = titles.map((title, n) => ({
       id: title,
       title,
@@ -239,7 +239,7 @@ describe("choosing among an article's authors", () => {
     expect(reviewers.map((reviewer) => [reviewer.name, reviewer.education])).toEqual(titles.map((title) => [title, education]));
   });
 
-  test("counts the highest degree", async () => {
+  test("counts the highest education level", async () => {
     articles = [{ id: "W1", title: "One", match: 0.7, authors: [{ name: "Ana", educationTitles: ["Bacharel", "PhD", "Mestre"] }] }];
 
     expect((await reviewersFor())[0].education).toBe("doctorate");
@@ -272,10 +272,10 @@ describe("submission authors", () => {
     expect(names(await reviewersFor())).toEqual(["Author", "Co-author"]);
   });
 
-  test("are saved with the submission", async () => {
-    const id = await createSubmission(ANA, { ...draft, authorIds: ["Author"] });
+  test("are saved with the submission, in the order they were picked", async () => {
+    const id = await createSubmission(ANA, { ...draft, authorIds: ["Stranger", "Author"] });
 
-    expect((await openSubmission(ANA, id))!.authors).toEqual(["Author"]);
+    expect((await openSubmission(ANA, id))!.authors).toEqual(["Stranger", "Author"]);
   });
 });
 

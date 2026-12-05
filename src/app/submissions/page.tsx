@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import "@/frontend/articles/articles.css";
 import "@/frontend/submissions/submissions.css";
 import { AppNav } from "@/frontend/app-nav";
@@ -11,7 +12,9 @@ export default function SubmissionsPage() {
     <div className="pm ar-page su-page">
       <AppNav current="/submissions" />
       <main>
-        <SubmissionsScreen />
+        <Suspense>
+          <SubmissionsScreen />
+        </Suspense>
       </main>
     </div>
   );

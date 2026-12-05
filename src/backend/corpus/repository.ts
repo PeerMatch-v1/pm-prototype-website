@@ -127,7 +127,7 @@ async function findAuthorsOf(articleIds: string[]) {
       name: author.name,
       position: authorship.position,
       publicationCount: author.publicationCount,
-      // What they called their degrees, in their own words.
+      // What they wrote for each education.
       educationTitles: sql<string[]>`array(${educationTitles})`,
     })
     .from(authorship)

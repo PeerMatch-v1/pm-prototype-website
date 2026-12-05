@@ -1,6 +1,6 @@
 import { scoreAuthors } from "./author-score";
-import type { Author, Corpus } from "./corpus";
-import { highestDegree } from "./degree";
+import type { Article, Author, Corpus } from "./corpus";
+import { highestLevel } from "./education-level";
 import { describeMatch } from "./match";
 import type { RecommendationsRepository } from "./repository";
 import { sharedTerms, termsOf } from "./shared-terms";
@@ -20,6 +20,21 @@ function countMatches(ranked: { match: number }[]) {
   const counts = new Array<number>(101).fill(0);
   for (const { match } of ranked) counts[describeMatch(match).percentage]++;
   return counts;
+}
+
+/** The authors of an article in their published order, with what chose among them. */
+function compareAuthors(article: Article, conflicts: Set<string>) {
+  return scoreAuthors(article.authors)
+    .sort((a, b) => a.position - b.position)
+    .map(({ id, name, position, education, publicationCount, score }) => ({
+      id,
+      name,
+      place: position + 1,
+      education,
+      publicationCount,
+      score,
+      hasConflict: conflicts.has(id),
+    }));
 }
 
 export function createOpenSubmission(dependencies: {
@@ -63,7 +78,7 @@ export function createOpenSubmission(dependencies: {
         id: author.id,
         name: author.name,
         institution: institutionOf(author),
-        education: highestDegree(author.educationTitles),
+        education: highestLevel(author.educationTitles),
         match: describeMatch(match),
         articleId,
         otherArticles,
@@ -81,17 +96,7 @@ export function createOpenSubmission(dependencies: {
         publicationYear: article.publicationYear,
         place: index < 0 ? null : index + 1,
         sharedTerms: sharedTerms(submission, article, termUses),
-        authors: scoreAuthors(article.authors)
-          .sort((a, b) => a.position - b.position)
-          .map(({ id, name, position, education, publicationCount, score }) => ({
-            id,
-            name,
-            place: position + 1,
-            education,
-            publicationCount,
-            score,
-            hasConflict: conflicts.has(id),
-          })),
+        authors: compareAuthors(article, conflicts),
       };
     });
 

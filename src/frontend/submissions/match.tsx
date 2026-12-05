@@ -22,7 +22,7 @@ export function MatchBadge({ match }: { match: Match }) {
 
 /** Warns that even the best match is poor. */
 export function PoorMatches({ best }: { best: Match }) {
-  if (best.percentage >= 50) return null;
+  if (best.label === "strong" || best.label === "moderate") return null;
   return (
     <p className="pm-note" role="status">
       No close matches. The best is {best.percentage}%, so these reviewers probably don&apos;t work on this topic.

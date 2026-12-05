@@ -29,6 +29,10 @@ _Avoid_: Affiliation, university
 A period of study recorded for an author on their ORCID record.
 _Avoid_: Degree, qualification
 
+**Education level**:
+The highest education an author has completed: doctorate, master's, or other.
+_Avoid_: Degree
+
 **Topic**:
 A subject OpenAlex assigns to an article. Each topic sits in a subfield, a field, and a domain.
 _Avoid_: Keyword, concept
@@ -66,6 +70,9 @@ _Avoid_: Author
 **Reviewer**:
 An author in the corpus who can be recommended to review a submission.
 _Avoid_: Expert, candidate
+
+**Conflict**:
+What keeps someone from reviewing a submission: they wrote it, or share an article in the corpus with one of its authors.
 
 **Excluded reviewer**:
 A reviewer the user asks to leave out of the recommendations for a submission.

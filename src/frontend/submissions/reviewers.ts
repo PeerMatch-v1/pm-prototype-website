@@ -15,7 +15,7 @@ export function placeOf(reviewer: Reviewer) {
   return `${reviewer.institution.name}, ${countryOf(reviewer)}`;
 }
 
-const EDUCATION = { doctorate: "Doctorate", masters: "Master's", other: "Other degree" };
+const EDUCATION = { doctorate: "Doctorate", masters: "Master's", other: "Other" };
 export const educationName = (education: Reviewer["education"]) => (education ? EDUCATION[education] : "Not recorded");
 
 /** What the shortlist can be filtered by, and the value each reviewer has. */

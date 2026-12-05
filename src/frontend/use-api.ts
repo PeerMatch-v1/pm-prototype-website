@@ -7,7 +7,7 @@ type Failed = { status: "failed"; code?: ErrorCode };
 type Answer<Body> = { status: "loaded"; body: Body } | Failed;
 type Result<Body> = { status: "loading" } | Answer<Body>;
 
-export async function callApi<Body>(path: string, schema: z.ZodType<Body>, init?: RequestInit): Promise<Answer<Body>> {
+async function callApi<Body>(path: string, schema: z.ZodType<Body>, init?: RequestInit): Promise<Answer<Body>> {
   try {
     const response = await fetch(path, init);
     const json = await response.json();

@@ -9,7 +9,7 @@ import type { RankedReviewer } from "./reviewers";
 const PIN_SIZE = 28;
 const SMALL_MAP = 600;
 const CLOSEST_FIT = 7;
-const FARTHEST = 1;
+const FARTHEST = 0;
 const ZOOM_STEP = 0.5;
 
 /** The space taken by what lies over the map: the legend, the buttons and, on large maps, the selected reviewer. */

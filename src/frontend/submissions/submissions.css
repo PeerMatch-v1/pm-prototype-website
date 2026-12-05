@@ -75,7 +75,7 @@
 .su-why__closeness { display: grid; grid-template-columns: 2fr 3fr; gap: 48px; align-items: center; }
 .su-chart > div { display: flex; align-items: end; gap: 2px; height: 130px; border-bottom: 1px solid var(--pm-field); }
 .su-chart > div > span { flex: 1 1 0; width: 0; display: flex; flex-direction: column; justify-content: end; align-items: center; height: 100%; }
-.su-chart i { flex-shrink: 1; width: 100%; border-radius: 3px 3px 0 0; background: #C3CBD9; }
+.su-chart i { width: 100%; border-radius: 3px 3px 0 0; background: #C3CBD9; }
 .su-chart b { color: var(--pm-heading); font-size: 14px; }
 .su-why .su-chart > p { display: flex; gap: 2px; max-width: none; color: var(--pm-muted); font-size: 12px; }
 .su-chart > p span { flex: 1 1 0; width: 0; display: flex; justify-content: center; overflow-wrap: normal; }
@@ -102,10 +102,9 @@
 }
 @media (max-width: 700px) {
   .su-explorer { display: flex; flex-direction: column; }
-  .su-map { order: -1; flex: none; height: 480px; }
+  .su-map { order: -1; flex: none; display: flex; flex-direction: column; height: 480px; background: #fff; }
   .su-explorer .ar-filters { order: 1; overflow: visible; }
   .su-legend small { display: none; }
-  .su-map { display: flex; flex-direction: column; background: #fff; }
   .su-map__canvas { flex: 1; min-height: 0; }
   .su-selected { position: static; justify-content: space-between; box-shadow: none; }
   .su-why > header { position: static; flex-wrap: wrap; padding: 14px 18px; }

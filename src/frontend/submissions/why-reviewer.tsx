@@ -118,7 +118,7 @@ function Texts({ submission, reviewer, article }: Reason) {
 function Authors({ submission: { reviewers }, reviewer, article }: Reason) {
   function outcomeOf({ id, hasConflict }: Article["authors"][number]) {
     const recommended = reviewers.find((other) => other.id === id);
-    if (recommended) return recommended.articleId === article.id ? "Recommended" : "Recommended for a closer article";
+    if (recommended) return recommended.articleId === article.id ? "Recommended" : "Recommended for another article";
     return hasConflict ? "Left out: wrote your submission, or an article with its authors" : "";
   }
 

@@ -1,9 +1,9 @@
 import type { Author } from "./corpus";
-import { highestDegree, type Degree } from "./degree";
+import { highestLevel, type EducationLevel } from "./education-level";
 
 const POSITION_POINTS = 50;
 const PUBLICATION_POINTS = 20;
-const EDUCATION_POINTS: Record<Degree, number> = { doctorate: 30, masters: 18, other: 9 };
+const EDUCATION_POINTS: Record<EducationLevel, number> = { doctorate: 30, masters: 18, other: 9 };
 
 /** The authors of an article with their author score, out of 100. The best comes first, and the earlier author when they are equal. */
 export function scoreAuthors(authors: Author[]) {
@@ -11,7 +11,7 @@ export function scoreAuthors(authors: Author[]) {
 
   return authors
     .map((author) => {
-      const education = highestDegree(author.educationTitles);
+      const education = highestLevel(author.educationTitles);
       const position = POSITION_POINTS / (author.position + 1);
       const publications = mostPublications
         ? (PUBLICATION_POINTS * Math.log1p(author.publicationCount ?? 0)) / Math.log1p(mostPublications)

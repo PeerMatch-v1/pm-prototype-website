@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
 import type { Author } from "@/contract/authors";
 import type { ErrorCode } from "@/contract/error";
@@ -37,7 +37,9 @@ type Errors = { title?: string[]; abstract?: string[]; keywords?: string[] };
 function SubmissionForm({ draft, onChange }: { draft: Draft; onChange: (draft: Draft) => void }) {
   const router = useRouter();
   const [errors, setErrors] = useState<Errors>({});
-  const [searching, setSearching] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [opening, startOpening] = useTransition();
+  const searching = sending || opening;
   const [failure, setFailure] = useState<{ code?: ErrorCode }>();
 
   async function search(event: FormEvent<HTMLFormElement>) {
@@ -53,11 +55,15 @@ function SubmissionForm({ draft, onChange }: { draft: Draft; onChange: (draft: D
       return;
     }
 
-    setSearching(true);
+    setSending(true);
     const answer = await postToApi("/api/v1/submissions", submission.data, newSubmissionResponse);
-    if (answer.status === "loaded") return router.push(`/submissions/${answer.body.id}`);
-    setSearching(false);
-    setFailure(answer);
+    setSending(false);
+    if (answer.status === "failed") return setFailure(answer);
+    startOpening(() => {
+      router.push(`/submissions/${answer.body.id}`);
+      // Next.js keeps this page for when the user comes back.
+      onChange(EMPTY);
+    });
   }
 
   const field = (name: keyof Errors) => ({

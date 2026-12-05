@@ -78,8 +78,7 @@ export function Shortlist({ submission, onRun }: Props) {
           </>
         ) : (
           <p className="ar-none su-nobody">
-            Nobody could be shortlisted for this submission. Use more articles, or more reviewers per article, and run it
-            again.
+            Nobody could be shortlisted for this submission. Use more articles and run it again.
           </p>
         )}
       </div>

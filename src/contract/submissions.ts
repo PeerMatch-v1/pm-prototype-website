@@ -37,7 +37,6 @@ export const newSubmission = z.object({
 
 export const newSubmissionResponse = z.object({ id: z.string() });
 
-export type NewSubmission = z.infer<typeof newSubmission>;
 export type NewSubmissionResponse = z.infer<typeof newSubmissionResponse>;
 
 // GET /api/v1/submissions
@@ -57,7 +56,7 @@ const match = z.object({
   label: z.enum(["strong", "moderate", "weak", "very_weak"]),
 });
 
-/** The highest degree on record. */
+/** The highest education level on record. */
 const education = z.enum(["doctorate", "masters", "other"]).nullable();
 
 const otherArticle = z.object({ id: z.string(), title: z.string(), publicationYear: z.int(), match });
