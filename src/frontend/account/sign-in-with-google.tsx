@@ -16,7 +16,8 @@ function GoogleLogo() {
   );
 }
 
-export function SignInWithGoogle() {
+/** `look` adds button classes, for pages that style it their way. */
+export function SignInWithGoogle({ look = "" }: { look?: string }) {
   // Neon Auth sends the user back here with an error when Google sign-in fails.
   const returnedWithError = useSearchParams().has("error");
   const [attemptFailed, setAttemptFailed] = useState<boolean>();
@@ -37,7 +38,7 @@ export function SignInWithGoogle() {
           You weren&apos;t signed in. Try again.
         </p>
       )}
-      <button type="button" className="pm-btn" onClick={signIn}>
+      <button type="button" className={`pm-btn ${look}`.trim()} onClick={signIn}>
         <GoogleLogo />
         Continue with Google
       </button>
