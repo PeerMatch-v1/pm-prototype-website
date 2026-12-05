@@ -38,7 +38,7 @@ Before opening a PR, `npm run build`, `npm run lint`, and `npm test` must pass. 
 
 - Code, docs, commits, and issues are written in English.
 - Skills are shared with `dev-agentic-workflow`. Third-party skills keep their original content; their origin and every local change are recorded in `.agents/skills/SOURCES.md`. Prefer changing a skill upstream in `dev-agentic-workflow` and copying it here.
-- When adding, renaming, or removing a skill, update the list in `README.md` and, if it changes the flow, `docs/dev/workflow.md`.
+- When adding, renaming, or removing a skill that changes the flow, update `docs/dev/workflow.md`.
 - Hard-to-reverse decisions become an ADR in `docs/adr/`.
 
 ## Agent skills

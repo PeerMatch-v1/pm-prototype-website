@@ -1,104 +1,135 @@
-# pm-prototype-website
+# PeerMatch
 
-PeerMatch website prototype, built with Next.js 16, TypeScript, and Tailwind CSS.
-
-- Agent instructions: [AGENTS.md](./AGENTS.md)
-- Architecture: [docs/architecture.md](./docs/architecture.md)
-- Development workflow: [docs/dev/workflow.md](./docs/dev/workflow.md)
-
-## Getting started
-
-```sh
-npm install
-cp .env.example .env.local   # then fill in the values
-npm run db:migrate           # create the tables in Neon
-npm run db:seed -- <run folder>  # import a corpus run
-npm run dev      # dev server on http://localhost:3000
-npm run build    # type-check and build for production
-npm run start    # serve the production build
-npm run lint     # ESLint
-```
-
-## Workflow
+PeerMatch helps find reviewers for a scientific article. It compares the text of an unpublished article with articles that are already published, and recommends the authors whose work is closest to it.
 
 ```mermaid
 flowchart LR
-  A[Align] --> S[Spec] --> T[Tickets] --> I[Implement] --> D[Document] --> P[PR]
-
-  classDef align fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
-  classDef spec fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
-  classDef tickets fill:#fce7f3,stroke:#db2777,color:#831843
-  classDef implement fill:#fef3c7,stroke:#d97706,color:#78350f
-  classDef document fill:#dcfce7,stroke:#16a34a,color:#14532d
-  classDef ship fill:#ccfbf1,stroke:#0d9488,color:#134e4a
-
-  class A align
-  class S spec
-  class T tickets
-  class I implement
-  class D document
-  class P ship
+  S[Unpublished article] --> M[Compare the text]
+  P[(Published articles)] --> M
+  M --> R[Ranked list of reviewers]
+  R --> C[Refine it in a chat]
 ```
 
-1. **Align**: interview the operator until the scope is clear (`grill-with-docs`).
-2. **Spec**: publish the spec as a GitHub issue in its own milestone (`to-spec`).
-3. **Tickets**: break it into vertical-slice sub-issues (`to-tickets`).
-4. **Implement**: build test-first and review the diff (`implement` or `implement-spec`).
-5. **Document**: update `docs/features/` after the operator confirms (`document-feature`).
-6. **PR**: open the PR that closes the spec and tickets (`pr`).
+This repository is the website prototype. It is still being built:
 
-Full details, including the context reset between tickets and implementation: [docs/dev/workflow.md](./docs/dev/workflow.md).
+| Feature | Status |
+|---|---|
+| Browse published articles, as a list or a map | Available |
+| Sign in with Google | Available |
+| Submit an article and get a list of reviewers | In progress |
+| Refine the list in a chat | Planned |
 
-## Structure
+## Architecture
 
+PeerMatch is one [Next.js](https://nextjs.org) app, split into a frontend and a backend that communicate only over HTTP. The backend has three domains on top of a shared kernel. Each arrow points to what a part uses.
+
+```mermaid
+flowchart TD
+  F["Frontend<br/>pages and components"] -->|HTTP| E["API endpoints<br/>/api/v1"]
+
+  subgraph B [Backend]
+    E --> A["Assistant<br/>the chat"]
+    E --> R["Recommendations<br/>submitted articles and their reviewers"]
+    E --> C["Corpus<br/>published articles and their authors"]
+    A --> R
+    A --> C
+    R --> C
+    A & R & C --> K["Kernel<br/>database, AI models, sign-in"]
+  end
+
+  K --> DB[(Neon Postgres)]
+  K --> NA[Neon Auth]
+  K --> OR["OpenRouter<br/>AI models"]
 ```
+
+### Where things are
+
+```text
 src/
-  app/               # pages, global styles, and the API (App Router)
-  frontend/          # components and browser code
-  contract/          # request and response schemas both sides share
-  backend/           # kernel and domains: corpus, recommendations, assistant
-drizzle/             # generated migrations
-AGENTS.md            # agent instructions (source of truth)
-CLAUDE.md            # imports AGENTS.md for Claude Code
-.agents/
-  skills/            # skills (one folder per skill, with SKILL.md)
-  rules/             # rules every agent follows
-.claude/
-  skills -> ../.agents/skills
-docs/
-  architecture.md    # how the app is structured
-  dev/
-    workflow.md      # the development workflow
-  agents/            # config read by skills (issue tracker, domain docs)
-  adr/               # architecture and workflow decisions
+  app/                 pages and layouts
+    api/               API endpoints
+  frontend/            components and browser code
+  contract/            request and response formats, shared by both sides
+  backend/
+    corpus/            published articles and their authors
+    recommendations/   submitted articles and their reviewers
+    assistant/         the chat
+    kernel/            database, AI models, and sign-in
+seed/                  command that imports published articles
+drizzle/               database migrations
+docs/                  documentation
 ```
 
-## Skills
+## Run it locally
 
-Sources and local changes: [.agents/skills/SOURCES.md](./.agents/skills/SOURCES.md).
+You need:
 
-### User-invoked
+- [Node.js](https://nodejs.org) 24
+- A [Neon](https://neon.com) project with Neon Auth turned on
+- An [OpenRouter](https://openrouter.ai) API key
 
-- [grill-with-docs](./.agents/skills/grill-with-docs/SKILL.md): interview to sharpen a plan, recording ADRs and glossary terms.
-- [to-spec](./.agents/skills/to-spec/SKILL.md): turn the conversation into a spec issue.
-- [to-tickets](./.agents/skills/to-tickets/SKILL.md): break a spec into vertical-slice tickets with blocking edges.
-- [implement](./.agents/skills/implement/SKILL.md): implement a spec or tickets with one agent, sequentially.
-- [implement-spec](./.agents/skills/implement-spec/SKILL.md): implement a spec with parallel subagents on an integration branch.
+1. Clone the repository and install the dependencies:
 
-### Model-invoked
+   ```sh
+   git clone https://github.com/PeerMatch-v1/pm-prototype-website.git
+   cd pm-prototype-website
+   npm install
+   ```
 
-- [grilling](./.agents/skills/grilling/SKILL.md): relentless interview about a plan or decision.
-- [domain-modeling](./.agents/skills/domain-modeling/SKILL.md): maintain `GLOSSARY.md` and ADRs.
-- [research](./.agents/skills/research/SKILL.md): investigate a question against primary sources.
-- [prototype](./.agents/skills/prototype/SKILL.md): throwaway prototype to answer a design question.
-- [tdd](./.agents/skills/tdd/SKILL.md): test-driven development.
-- [codebase-design](./.agents/skills/codebase-design/SKILL.md): vocabulary for designing deep modules.
-- [code-review](./.agents/skills/code-review/SKILL.md): review a diff against repo standards and the spec.
-- [pr](./.agents/skills/pr/SKILL.md): write a PR body.
-- [diagnosing-bugs](./.agents/skills/diagnosing-bugs/SKILL.md): diagnosis loop for hard bugs and regressions.
-- [document-feature](./.agents/skills/document-feature/SKILL.md): document what was built in `docs/features/`, with diagrams and a changelog tied to the spec. Offered by the agent after the last ticket.
+2. Create your settings file, then replace the placeholders in `.env.local`. Comments in the file explain each value.
 
-## Rules
+   ```sh
+   cp .env.example .env.local
+   ```
 
-- [conventional-commits](./.agents/rules/conventional-commits.md)
-- [document-after-implementation](./.agents/rules/document-after-implementation.md)
+3. Create the database tables. Neon Auth must already be on, because some tables refer to its users.
+
+   ```sh
+   npm run db:migrate
+   ```
+
+4. Start the app and open http://localhost:3000:
+
+   ```sh
+   npm run dev
+   ```
+
+### Add articles
+
+The app starts with no articles. The script that collects ours isn't public yet, but you can import your own from a folder with two files:
+
+| File | Contains |
+|---|---|
+| `corpus.json` | Articles, authors, institutions, and topics, with the links between them |
+| `embeddings.json` | The name of an embedding model, and 1,536 numbers for each article that represent its text |
+
+The exact fields are in [`seed/read-run.ts`](./seed/read-run.ts). To import the folder:
+
+```sh
+npm run db:seed -- path/to/folder
+```
+
+The command checks both files before it saves anything.
+
+## Contributing
+
+Open an issue to report a problem or suggest a change. Before you open a pull request, run the same checks as CI:
+
+```sh
+npm run lint
+npm test
+npm run build
+```
+
+Commit messages and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+
+## Learn more
+
+- [Architecture](./docs/architecture.md): the rules each part of the code follows
+- [Features](./docs/features/README.md): what each feature does and how it works
+- [Decisions](./docs/adr/): why the project is built this way
+- [Glossary](./GLOSSARY.md): the terms used in the code and docs
+
+## License
+
+[Apache License 2.0](./LICENSE)
