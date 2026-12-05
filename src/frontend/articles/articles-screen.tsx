@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Article } from "@/contract/articles";
+import type { Article, Place } from "@/contract/articles";
 import { ArticleList } from "./article-list";
 import { ArticleMap } from "./article-map";
 import { explore } from "./explore";
@@ -25,11 +25,11 @@ export function ArticlesScreen() {
 
   if (result.status === "loading") return <Loading />;
   if (result.status === "failed") return <LoadFailed what="The articles" retry={retry} />;
-  return <Explorer articles={result.body.articles} />;
+  return <Explorer articles={result.body.articles} places={result.body.places} />;
 }
 
 /** The map, or the filters, the list and the open article side by side when there is room. */
-function Explorer({ articles }: { articles: Article[] }) {
+function Explorer({ articles, places }: { articles: Article[]; places: Place[] }) {
   const address = useExplorerAddress();
   const [filtersShown, setFiltersShown] = useState(false);
   const exploration = explore(articles, address.filters, address.order);
@@ -38,7 +38,7 @@ function Explorer({ articles }: { articles: Article[] }) {
   const picked = articles.find(({ id }) => id === address.articleId);
   const open = picked ?? found[0];
 
-  if (address.view === "map") return <ArticleMap articles={articles} found={found} address={address} />;
+  if (address.view === "map") return <ArticleMap articles={articles} found={found} places={places} address={address} />;
 
   return (
     <div className="ar-explorer">

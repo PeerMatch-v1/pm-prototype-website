@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Article } from "@/contract/articles";
-import { labelTopics, MAP, placeArticles, type Pair } from "./map-layout";
+import { MAP, placeArticles, type Pair } from "./map-layout";
 
 const articles = Array.from({ length: 40 }, (_, index): Article => ({
   id: `W${index}`,
@@ -34,9 +34,4 @@ test("every article is on the map, even when a similar one is missing", () => {
     expect(y).toBeGreaterThan(0);
     expect(y).toBeLessThan(MAP.height);
   }
-});
-
-test("a topic's name is left out when it would cover a larger topic's", () => {
-  const places = new Map(articles.map(({ id }) => [id, { x: 100, y: 100 }]));
-  expect(labelTopics(articles, places)).toEqual([{ topic: "Drilling", x: 100, y: 100 }]);
 });

@@ -1,0 +1,6 @@
+.world-map { position: relative; height: 100%; }
+/* MapLibre makes its box relative, which drops a height of 100% from the outside. */
+.world-map__canvas { height: 100%; }
+.world-map__logo { position: absolute; z-index: 1; right: 56px; bottom: 10px; }
+.world-map__logo img { display: block; height: 20px; }
+.world-map .maplibregl-ctrl-bottom-right { margin-bottom: 4px; }
