@@ -9,6 +9,7 @@ import { HowItWorks } from "./how-it-works";
 import "./landing.css";
 import { Brand, Nav } from "./nav";
 import { Reveal } from "./reveal";
+import { WorldSection } from "./world-section";
 
 function Features() {
   return (
@@ -302,6 +303,7 @@ export function LandingPage() {
         </div>
         <Demo />
         <Features />
+        <WorldSection />
         <HowItWorks />
         <section className="lp-audience" id="solutions">
           <div className="lp-head">

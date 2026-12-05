@@ -6,12 +6,7 @@ export type Pair = SimilarArticlesResponse["pairs"][number];
 /** The map's own units. The screen scales them. */
 export const MAP = { width: 1600, height: 900 };
 
-/** The height of a topic's name. */
-export const LABEL_SIZE = 17;
-
 const STEPS = 260;
-/** Smaller topics have no name on the map. */
-const MIN_ARTICLES_TO_LABEL = 7;
 
 /** Places every article so that similar ones sit close together. The same articles always get the same places. */
 export function placeArticles(articles: Article[], pairs: Pair[]): Map<string, Point> {
@@ -65,22 +60,4 @@ function fit(values: number[], size: number, margin: number) {
     const place = high > low ? (value - low) / (high - low) : 0.5;
     return margin + Math.min(1.03, Math.max(-0.03, place)) * (size - 2 * margin);
   });
-}
-
-/** The names of the largest topics, each in the middle of its articles. Skips names that would cover another. */
-export function labelTopics(articles: Article[], places: Map<string, Point>) {
-  const byTopic = Map.groupBy(articles, ({ topic }) => topic);
-  const labels: (Point & { topic: string })[] = [];
-  for (const [topic, group] of [...byTopic].sort((a, b) => b[1].length - a[1].length)) {
-    if (!topic || group.length < MIN_ARTICLES_TO_LABEL) continue;
-    const middle = (axis: "x" | "y") => group.map(({ id }) => places.get(id)![axis]).sort((a, b) => a - b)[group.length >> 1];
-    const label = { topic, x: middle("x"), y: middle("y") };
-    const covers = labels.some(
-      (other) =>
-        Math.abs(other.y - label.y) < LABEL_SIZE * 1.5 &&
-        Math.abs(other.x - label.x) < (other.topic.length + topic.length) * LABEL_SIZE * 0.3 + 8,
-    );
-    if (!covers) labels.push(label);
-  }
-  return labels;
 }

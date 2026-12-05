@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Copied from maplibre-gl on install, so it always matches the installed version.
+/public/maplibre-worker.mjs

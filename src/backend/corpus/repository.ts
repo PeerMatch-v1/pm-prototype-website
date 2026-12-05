@@ -63,6 +63,21 @@ async function findInstitutions() {
     .orderBy(asc(institution.name));
 }
 
+/** Where each institution with a known location is. Names are what articles call them. */
+async function findPlaces() {
+  return db
+    .selectDistinctOn([institution.name], {
+      name: institution.name,
+      countryCode: institution.countryCode,
+      city: institution.city,
+      latitude: sql<number>`${institution.latitude}`,
+      longitude: sql<number>`${institution.longitude}`,
+    })
+    .from(institution)
+    .where(and(isNotNull(institution.latitude), isNotNull(institution.longitude)))
+    .orderBy(asc(institution.name));
+}
+
 /** Each article with the ones whose text is closest to its own. */
 async function findSimilarArticles(perArticle: number) {
   // Reading the embeddings once, as half precision, makes this several times faster.
@@ -241,6 +256,7 @@ export const corpusRepository = {
   findArticles,
   findAuthors,
   findInstitutions,
+  findPlaces,
   findSimilarArticles,
   rankArticles,
   findArticlesById,

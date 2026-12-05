@@ -1,11 +1,12 @@
 import { connection } from "next/server";
-import { listArticles } from "@/backend/corpus";
+import { findPlaces, listArticles } from "@/backend/corpus";
 import type { ArticlesResponse } from "@/contract/articles";
 
 export async function GET() {
   // Without it, Next.js could answer with the articles there were at build time.
   await connection();
 
-  const body: ArticlesResponse = { articles: await listArticles() };
+  const [articles, places] = await Promise.all([listArticles(), findPlaces()]);
+  const body: ArticlesResponse = { articles, places };
   return Response.json(body);
 }
