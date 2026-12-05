@@ -1,0 +1,66 @@
+/* PROTOTYPE, throw away. */
+.pw-page { --pm-blue: #163B87; --pm-blue-dark: #0F2A63; }
+/* One color for everything that filters, so the match is the only other color. */
+.pw-page .ar-filters { --kind: var(--pm-blue); --kind-dark: var(--pm-blue-dark); --kind-soft: var(--pm-blue-soft); }
+.pw-page .ar-section summary { background: var(--pm-blue); }
+.pw-page { height: auto; min-height: 100dvh; padding-bottom: 28px; }
+.pw-page main { display: grid; gap: 16px; }
+/* The reasons show at the bottom of the first screen, so people know to scroll. */
+.pw-top { display: grid; grid-template: minmax(0, 1fr) / 300px 350px minmax(0, 1fr); gap: 16px; height: calc(100dvh - 190px); min-height: 540px; }
+.pw-top > * { min-height: 0; }
+.pw-top .ar-filters, .pw-top .ar-list { overflow-y: auto; }
+.pw-page .ar-list { border-radius: 12px; }
+.pw-match { display: grid; place-items: center; min-width: 58px; height: 44px; border-radius: 8px; font: 800 17px var(--pm-font-title); }
+.pw-float { position: absolute; z-index: 5; left: 16px; bottom: 28px; display: flex; align-items: center; gap: 24px; padding: 14px 18px; border-radius: 12px; background: #fff; box-shadow: var(--pm-shadow); }
+.pw-page main .pw-float button { color: #fff; white-space: nowrap; }
+
+.pw-why { scroll-margin-top: 16px; border-radius: 12px; background: #fff; }
+.pw-why > header { position: sticky; z-index: 6; top: 0; display: flex; align-items: center; gap: 12px; padding: 16px 32px; border-bottom: 1px solid var(--pm-line); border-radius: 12px 12px 0 0; background: #fff; }
+.pw-why h2 { margin-right: auto; font: 800 28px/1.2 var(--pm-font-title); letter-spacing: -.02em; color: var(--pm-heading); }
+.pw-page .pw-why > header button { padding: 5px 12px; border: 1px solid #C9D2E3; border-radius: 6px; background: #fff; font-size: 14px; font-weight: 500; }
+.pw-page .pw-why > header button:disabled { color: var(--pm-field); cursor: default; }
+.pw-why > section { margin: 0 32px; padding: 32px 0; }
+.pw-why > section + section { border-top: 1px solid var(--pm-line); }
+.pw-why h3 { margin-bottom: 6px; font: 700 20px/1.3 var(--pm-font-title); color: var(--pm-heading); }
+.pw-why > section p { max-width: 70ch; }
+
+.pw-reason { display: grid; grid-template-columns: 2fr 3fr; gap: 48px; align-items: center; }
+.pw-plot > div { display: flex; align-items: end; gap: 2px; height: 130px; border-bottom: 1px solid var(--pm-field); }
+.pw-plot > div > span { flex: 1; display: flex; flex-direction: column; justify-content: end; align-items: center; height: 100%; }
+.pw-plot i { width: 100%; border-radius: 3px 3px 0 0; background: #C3CBD9; }
+.pw-plot b { font-size: 14px; }
+.pw-why .pw-plot > p { display: flex; gap: 2px; max-width: none; font-size: 12px; color: var(--pm-muted); }
+.pw-plot > p span { flex: 1 1 0; width: 0; display: flex; justify-content: center; }
+.pw-plot figcaption { font-size: 13px; color: var(--pm-muted); }
+
+.pw-texts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+.pw-texts article { padding: 22px 26px; border-radius: 12px; background: var(--pm-page); }
+.pw-texts h4 { margin: 4px 0 10px; font: 700 17px/1.35 var(--pm-font-title); color: var(--pm-heading); }
+.pw-texts p { font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
+
+.pw-scroll { overflow-x: auto; }
+.pw-why table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 15px; }
+.pw-why :is(th, td) { padding: 10px 14px; border-bottom: 1px solid var(--pm-line); text-align: left; }
+.pw-why th { font-size: 13px; font-weight: 500; color: var(--pm-muted); }
+.pw-why th.is-used { font-weight: 700; color: var(--pm-heading); box-shadow: inset 0 -3px var(--pm-blue); }
+.pw-why tr.is-picked td { background: var(--pm-blue-soft); font-weight: 600; color: var(--pm-heading); }
+.pw-others { display: grid; gap: 10px; margin-top: 12px; }
+.pw-others li { display: flex; align-items: center; gap: 14px; }
+
+@media (max-width: 1100px) {
+  .pw-page main { grid-template-columns: minmax(0, 1fr); }
+  .pw-top { grid-template: 420px 560px / minmax(0, 4fr) minmax(0, 5fr); height: auto; }
+  .pw-top .pc-panel { grid-column: 1 / -1; order: -1; }
+  .pw-reason, .pw-texts { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+@media (max-width: 700px) {
+  .pw-top { display: flex; flex-direction: column; }
+  .pw-top .pc-panel { flex: none; height: 380px; }
+  .pw-top .ar-list { max-height: 480px; }
+  .pw-top .ar-filters { overflow: visible; padding: 0; }
+  .pw-float { right: 16px; justify-content: space-between; }
+  .pw-why > header { flex-wrap: wrap; padding: 14px 18px; }
+  .pw-why h2 { flex: 1 1 60%; font-size: 22px; }
+  .pw-why > section { margin: 0 18px; }
+  .pc-scale { display: none; }
+}
