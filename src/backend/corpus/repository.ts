@@ -1,4 +1,4 @@
-import { and, asc, cosineDistance, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, asc, cosineDistance, desc, eq, inArray, isNotNull, sql, type SQLWrapper } from "drizzle-orm";
 import { db } from "../kernel/db";
 import { EMBEDDING_DIMENSIONS } from "../kernel/embedding-dimensions";
 import {
@@ -126,6 +126,59 @@ async function findAuthorsOf(articleIds: string[]) {
     .orderBy(asc(authorship.position), asc(author.id));
 }
 
+/** The authors with these ids. */
+async function findAuthorsById(ids: string[]) {
+  return db.select({ id: author.id, name: author.name }).from(author).where(inArray(author.id, ids));
+}
+
+/** The ids of everyone on an article with one of these authors, them included. */
+async function findCoAuthorIds(authorIds: string[]) {
+  const theirs = db
+    .select({ id: authorship.articleId })
+    .from(authorship)
+    .where(inArray(authorship.authorId, authorIds));
+  const rows = await db
+    .selectDistinct({ id: authorship.authorId })
+    .from(authorship)
+    .where(inArray(authorship.articleId, theirs));
+  return rows.map(({ id }) => id);
+}
+
+/** Text in lowercase and without accents. */
+const folded = (text: SQLWrapper | string) =>
+  sql`regexp_replace(normalize(lower(${text}::text), NFD), '[\\u0300-\\u036f]', '', 'g')`;
+
+/** A few authors whose name has every word, with what tells people of the same name apart. */
+async function findAuthorsByName(words: string[], limit: number) {
+  const institutionName = db
+    .select({ name: institution.name })
+    .from(authorshipInstitution)
+    .innerJoin(institution, eq(institution.id, authorshipInstitution.institutionId))
+    .where(eq(authorshipInstitution.authorId, author.id))
+    .orderBy(asc(institution.name))
+    .limit(1);
+  const articleTitle = db
+    .select({ title: article.title })
+    .from(authorship)
+    .innerJoin(article, eq(article.id, authorship.articleId))
+    .where(eq(authorship.authorId, author.id))
+    .orderBy(desc(article.citedByCount), asc(article.id))
+    .limit(1);
+
+  return db
+    .select({
+      id: author.id,
+      name: author.name,
+      publicationCount: author.publicationCount,
+      institution: sql<string | null>`(${institutionName})`,
+      article: sql<string | null>`(${articleTitle})`,
+    })
+    .from(author)
+    .where(and(...words.map((word) => sql`strpos(${folded(author.name)}, ${folded(word)}) > 0`)))
+    .orderBy(sql`${author.publicationCount} desc nulls last`, asc(author.name), asc(author.id))
+    .limit(limit);
+}
+
 /** The institutions each author had on these articles, with where they are. */
 async function findInstitutionsOf(articleIds: string[]) {
   return db
@@ -153,6 +206,9 @@ export const corpusRepository = {
   rankArticles,
   findArticlesById,
   findAuthorsOf,
+  findAuthorsById,
+  findCoAuthorIds,
+  findAuthorsByName,
   findInstitutionsOf,
 };
 

@@ -1,6 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "../kernel/db";
-import { shortlistedReviewer, submission } from "./schema";
+import { shortlistedReviewer, submission, submissionAuthor } from "./schema";
 import type { Options, Shortlisted } from "./shortlist";
 
 export type NewSubmission = {
@@ -8,6 +8,8 @@ export type NewSubmission = {
   title: string;
   abstract: string;
   keywords: string[];
+  /** Without an id, the person is no longer in the corpus. */
+  authors: { id: string | null; name: string }[];
   options: Options;
   embedding: number[];
   embeddingModel: string;
@@ -17,17 +19,27 @@ export type NewSubmission = {
 
 export type SavedSubmission = Omit<NewSubmission, "userId"> & { id: string };
 
+function insertAuthors(submissionId: string, authors: NewSubmission["authors"]) {
+  if (authors.length === 0) return [];
+  return [
+    db
+      .insert(submissionAuthor)
+      .values(authors.map(({ id: authorId, name }, position) => ({ submissionId, position, authorId, name }))),
+  ];
+}
+
 function insertShortlist(submissionId: string, shortlist: Shortlisted[]) {
   if (shortlist.length === 0) return [];
   return [db.insert(shortlistedReviewer).values(shortlist.map((reviewer, position) => ({ submissionId, position, ...reviewer })))];
 }
 
 /** Saves a submission with its shortlist, and returns its id. */
-async function create({ options, shortlist, ...values }: NewSubmission) {
+async function create({ options, authors, shortlist, ...values }: NewSubmission) {
   const id = crypto.randomUUID();
   const { articles: articleCount, reviewersPerArticle } = options;
   await db.batch([
     db.insert(submission).values({ id, ...values, articleCount, reviewersPerArticle }),
+    ...insertAuthors(id, authors),
     ...insertShortlist(id, shortlist),
   ]);
   return id;
@@ -35,11 +47,16 @@ async function create({ options, shortlist, ...values }: NewSubmission) {
 
 /** A submission, when it belongs to the user. */
 async function find(userId: string, id: string): Promise<SavedSubmission | undefined> {
-  const [[saved], shortlist] = await db.batch([
+  const [[saved], authors, shortlist] = await db.batch([
     db
       .select()
       .from(submission)
       .where(and(eq(submission.id, id), eq(submission.userId, userId))),
+    db
+      .select({ id: submissionAuthor.authorId, name: submissionAuthor.name })
+      .from(submissionAuthor)
+      .where(eq(submissionAuthor.submissionId, id))
+      .orderBy(asc(submissionAuthor.position)),
     db
       .select({
         authorId: shortlistedReviewer.authorId,
@@ -53,7 +70,7 @@ async function find(userId: string, id: string): Promise<SavedSubmission | undef
   if (!saved) return undefined;
 
   const { articleCount, reviewersPerArticle, ...values } = saved;
-  return { ...values, options: { articles: articleCount, reviewersPerArticle }, shortlist };
+  return { ...values, options: { articles: articleCount, reviewersPerArticle }, authors, shortlist };
 }
 
 /** How the recommendations use cases reach the database. `index.ts` injects it. */

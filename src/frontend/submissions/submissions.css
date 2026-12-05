@@ -6,6 +6,15 @@
 /* ---------- new submission ---------- */
 .su-form { display: grid; gap: 20px; max-width: 760px; margin: 0 auto; padding: clamp(20px, 4vw, 36px); border-radius: 12px; background: #fff; }
 .su-form > .pm-btn { justify-self: start; }
+.su-authors { display: flex; flex-wrap: wrap; gap: 6px; }
+.su-authors button { width: 24px; height: 24px; padding: 0; border: 0; background: none; }
+.su-found { overflow: hidden; border: 1px solid var(--pm-line); border-radius: 10px; }
+.su-found li + li { border-top: 1px solid var(--pm-line); }
+.su-found button { display: grid; gap: 2px; width: 100%; padding: 10px 14px; border: 0; background: none; font-size: 14px; text-align: left; }
+.su-found button:hover { background: var(--pm-blue-soft); }
+.su-found button:focus-visible { outline-offset: -3px; }
+.su-found b { color: var(--pm-heading); font-size: 16px; font-weight: 600; }
+.su-found span { overflow: hidden; color: var(--pm-muted); text-overflow: ellipsis; white-space: nowrap; }
 .su-options { display: flex; flex-wrap: wrap; gap: 14px; }
 .su-options label { flex: 1 1 200px; display: grid; gap: 6px; color: var(--pm-heading); font-size: 14px; font-weight: 600; }
 .su-options select { font-weight: 400; }

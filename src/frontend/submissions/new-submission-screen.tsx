@@ -3,20 +3,22 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { z } from "zod";
+import type { Author } from "@/contract/authors";
 import type { ErrorCode } from "@/contract/error";
-import { DEFAULT_OPTIONS, newSubmission, newSubmissionResponse } from "@/contract/submissions";
+import { DEFAULT_OPTIONS, newSubmission, newSubmissionResponse, type Options } from "@/contract/submissions";
 import { SignedIn } from "@/frontend/account/signed-in";
 import { postToApi } from "@/frontend/use-api";
+import { AuthorPicker } from "./author-picker";
 import { Failure } from "./failure";
 import { OptionFields } from "./option-fields";
 
-const EMPTY = { title: "", abstract: "", keywords: "", options: DEFAULT_OPTIONS };
-type Draft = typeof EMPTY;
+type Draft = { title: string; abstract: string; keywords: string; authors: Author[]; options: Options };
+const EMPTY: Draft = { title: "", abstract: "", keywords: "", authors: [], options: DEFAULT_OPTIONS };
 
 /** What the API takes, from what the user typed. */
-function submissionFrom({ keywords, ...draft }: Draft) {
+function submissionFrom({ keywords, authors, ...draft }: Draft) {
   const names = keywords.split(/[,;\n]/).map((name) => name.trim());
-  return { ...draft, keywords: [...new Set(names)].filter(Boolean) };
+  return { ...draft, keywords: [...new Set(names)].filter(Boolean), authorIds: authors.map(({ id }) => id) };
 }
 
 export function NewSubmissionScreen() {
@@ -80,6 +82,7 @@ function SubmissionForm({ draft, onChange }: { draft: Draft; onChange: (draft: D
       <Field name="keywords" label="Keywords, separated by commas" errors={errors}>
         <input {...field("keywords")} />
       </Field>
+      <AuthorPicker authors={draft.authors} onChange={(authors) => onChange({ ...draft, authors })} />
       <OptionFields options={draft.options} onChange={(options) => onChange({ ...draft, options })} />
       {failure && <Failure code={failure.code} />}
       <button type="submit" className={searching ? "pm-btn is-busy" : "pm-btn"} disabled={searching}>

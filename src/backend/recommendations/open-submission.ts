@@ -20,7 +20,7 @@ export function createOpenSubmission(dependencies: {
     const submission = await repository.find(userId, id);
     if (!submission) return undefined;
 
-    const { title, abstract, keywords, options, shortlist } = submission;
+    const { title, abstract, keywords, authors, options, shortlist } = submission;
     const articles = await corpus.describeArticles(shortlist.map(({ articleId }) => articleId));
     const articleById = new Map(articles.map((article) => [article.id, article]));
 
@@ -35,6 +35,6 @@ export function createOpenSubmission(dependencies: {
         match: describeMatch(match),
       };
     });
-    return { id, title, abstract, keywords, options, reviewers };
+    return { id, title, abstract, keywords, authors: authors.map(({ name }) => name), options, reviewers };
   };
 }

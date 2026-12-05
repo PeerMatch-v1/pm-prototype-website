@@ -11,6 +11,8 @@ const RUI = "user-rui";
 type CorpusAuthor = string | { name: string; educationTitles?: string[]; publicationCount?: number };
 type CorpusArticle = { id: string; title: string; match: number; model?: string; authors: CorpusAuthor[] };
 
+const nameOf = (author: CorpusAuthor) => (typeof author === "string" ? author : author.name);
+
 let articles: CorpusArticle[];
 let embedded: string[];
 let embeddingFails: boolean;
@@ -19,6 +21,9 @@ let saved: Map<string, SavedSubmission & { userId: string }>;
 const corpus = {
   rankArticles: async (_embedding: number[], model: string) =>
     articles.filter((article) => (article.model ?? MODEL) === model).sort((a, b) => b.match - a.match),
+  findAuthorsById: async (ids: string[]) => ids.map((id) => ({ id, name: id })),
+  findCoAuthorIds: async (ids: string[]) =>
+    articles.map(({ authors }) => authors.map(nameOf)).filter((authors) => authors.some((name) => ids.includes(name))).flat(),
   describeArticles: async (ids: string[]) =>
     articles
       .filter(({ id }) => ids.includes(id))
@@ -66,12 +71,13 @@ const draft = {
   title: "Biogas from cassava",
   abstract: "We ferment cassava.",
   keywords: ["biogas", "cassava"],
+  authorIds: [] as string[],
   options: { articles: 10, reviewersPerArticle: 1 },
 };
 
 /** The reviewers Ana gets for a submission. */
-async function reviewersFor(options = draft.options) {
-  const id = await createSubmission(ANA, { ...draft, options });
+async function reviewersFor(options = draft.options, authorIds = draft.authorIds) {
+  const id = await createSubmission(ANA, { ...draft, options, authorIds });
   return (await openSubmission(ANA, id))!.reviewers;
 }
 const names = (reviewers: { name: string }[]) => reviewers.map(({ name }) => name);
@@ -234,6 +240,30 @@ describe("choosing among an article's authors", () => {
   });
 });
 
+describe("submission authors", () => {
+  beforeEach(() => {
+    articles = [
+      { id: "W1", title: "One", match: 0.9, authors: ["Author", "Colleague"] },
+      { id: "W2", title: "Two", match: 0.8, authors: ["Co-author", "Stranger"] },
+      { id: "W3", title: "Three", match: 0.1, authors: ["Author", "Co-author"] },
+    ];
+  });
+
+  test("are left out with their co-authors, and the next best author takes the place", async () => {
+    expect(names(await reviewersFor(draft.options, ["Author"]))).toEqual(["Stranger"]);
+  });
+
+  test("are optional", async () => {
+    expect(names(await reviewersFor())).toEqual(["Author", "Co-author"]);
+  });
+
+  test("are saved with the submission", async () => {
+    const id = await createSubmission(ANA, { ...draft, authorIds: ["Author"] });
+
+    expect((await openSubmission(ANA, id))!.authors).toEqual(["Author"]);
+  });
+});
+
 describe("opening a submission", () => {
   test("shows the saved shortlist, even when the corpus has changed", async () => {
     articles = [{ id: "W1", title: "One", match: 0.7, authors: ["Ana"] }];
@@ -242,7 +272,8 @@ describe("opening a submission", () => {
 
     const opened = await openSubmission(ANA, id);
 
-    expect(opened).toMatchObject({ id, ...draft });
+    const { title, abstract, keywords, options } = draft;
+    expect(opened).toMatchObject({ id, title, abstract, keywords, options });
     expect(names(opened!.reviewers)).toEqual(["Ana"]);
   });
 

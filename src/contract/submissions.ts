@@ -29,6 +29,8 @@ export const newSubmission = z.object({
   title: text("title", 500),
   abstract: text("abstract", 10_000),
   keywords: z.array(text("keyword", 100)).min(1, "Enter at least one keyword").max(30, "Enter up to 30 keywords"),
+  /** The submission authors who are in the corpus. */
+  authorIds: z.array(z.string()).max(100),
   options,
 });
 
@@ -70,6 +72,8 @@ export const submissionResponse = z.object({
   title: z.string(),
   abstract: z.string(),
   keywords: z.array(z.string()),
+  /** The names of the submission authors. */
+  authors: z.array(z.string()),
   /** The options behind the shortlist. */
   options,
   /** The shortlist, closest match first. */

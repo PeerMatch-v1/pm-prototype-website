@@ -19,15 +19,24 @@ export function withoutCopies<T extends { title: string }>(ranked: T[]) {
   });
 }
 
-/** Takes reviewers from the authors of the closest articles, closest first. The author score chooses among the authors. */
-export async function shortlist(embedding: number[], embeddingModel: string, options: Options, corpus: Corpus) {
+type Search = { embedding: number[]; embeddingModel: string; options: Options; authorIds: string[] };
+
+/**
+ * Takes reviewers from the authors of the closest articles, closest first. The author score
+ * chooses among the authors. The submission's authors and their co-authors are left out.
+ */
+export async function shortlist({ embedding, embeddingModel, options, authorIds }: Search, corpus: Corpus) {
   const ranked = withoutCopies(await corpus.rankArticles(embedding, embeddingModel)).slice(0, options.articles);
   const articles = await corpus.describeArticles(ranked.map(({ id }) => id));
+  const coAuthorIds = authorIds.length > 0 ? await corpus.findCoAuthorIds(authorIds) : [];
+  const conflicted = new Set([...authorIds, ...coAuthorIds]);
   const authorsOf = new Map(articles.map(({ id, authors }) => [id, authors]));
 
   const reviewers = new Map<string, Shortlisted>();
   for (const { id: articleId, match } of ranked) {
-    const available = scoreAuthors(authorsOf.get(articleId) ?? []).filter(({ id }) => !reviewers.has(id));
+    const available = scoreAuthors(authorsOf.get(articleId) ?? []).filter(
+      ({ id }) => !reviewers.has(id) && !conflicted.has(id),
+    );
     for (const { id: authorId } of available.slice(0, options.reviewersPerArticle)) {
       reviewers.set(authorId, { authorId, articleId, match });
     }
