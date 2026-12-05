@@ -405,21 +405,21 @@
 .landing .lp-hero { color: var(--hb-ink); }
 .landing .lp-hero__text > p { color: color-mix(in srgb, var(--hb-ink) 82%, white); }
 /* A solid edge and a hard shadow. On hover the blue deepens, a glass reflection sweeps across, and the button moves into its shadow. */
-.landing .lp-hero__text .lp-btn--accent {
+.landing .lp-btn--accent {
   --glass: inset 0 0 0 1px transparent, inset 0 -14px 18px -8px transparent;
   color: var(--hb-btn-ink);
   background: linear-gradient(110deg, transparent 42%, rgba(120, 165, 255, .6) 50%, transparent 58%) 100% 0 / 300% 100% no-repeat var(--hb-btn);
   border: 2px solid var(--hb-ink); box-shadow: 4px 4px 0 var(--hb-ink), var(--glass);
   transition: transform .12s, box-shadow .35s, background-color .35s;
 }
-.landing .lp-hero__text .lp-btn--accent:hover {
+.landing .lp-btn--accent:hover {
   --glass: inset 0 0 0 1px rgba(90, 140, 255, .45), inset 0 -14px 18px -8px rgba(90, 140, 255, .45);
   filter: none; transform: translate(2px, 2px);
   background-color: color-mix(in srgb, var(--hb-btn) 86%, var(--hb-ink)); background-position: 0 0;
   box-shadow: 2px 2px 0 var(--hb-ink), var(--glass);
   transition: transform .12s, box-shadow .35s, background-color .35s, background-position .8s ease-out;
 }
-.landing .lp-hero__text .lp-btn--accent:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--hb-ink), var(--glass); }
+.landing .lp-btn--accent:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--hb-ink), var(--glass); }
 .landing .lp-window { box-shadow: 0 18px 40px -12px rgba(10, 24, 48, .28); }
 
 /* ---------- footer ---------- */
