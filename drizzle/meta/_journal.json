@@ -15,6 +15,13 @@
       "when": 1796346351299,
       "tag": "0001_model_names",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796434995408,
+      "tag": "0002_reviewer_shortlist",
+      "breakpoints": true
     }
   ]
 }

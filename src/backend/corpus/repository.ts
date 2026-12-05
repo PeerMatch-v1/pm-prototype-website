@@ -1,12 +1,12 @@
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, cosineDistance, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../kernel/db";
+import { EMBEDDING_DIMENSIONS } from "../kernel/embedding-dimensions";
 import {
   article,
   articleTopic,
   author,
   authorship,
   authorshipInstitution,
-  EMBEDDING_DIMENSIONS,
   institution,
   topic,
 } from "./schema";
@@ -83,7 +83,63 @@ async function findSimilarArticles(perArticle: number) {
   return rows;
 }
 
+/** Every article embedded with the model, closest to the embedding first. A match goes from 0 to 1. */
+async function rankArticles(embedding: number[], embeddingModel: string) {
+  const distance = cosineDistance(article.embedding, embedding);
+  return db
+    .select({
+      id: article.id,
+      title: article.title,
+      match: sql<number>`greatest(0, 1 - (${distance}))`.mapWith(Number),
+    })
+    .from(article)
+    .where(eq(article.embeddingModel, embeddingModel))
+    .orderBy(distance, asc(article.id));
+}
+
+/** The articles with these ids. */
+async function findArticlesById(ids: string[]) {
+  return db.select({ id: article.id, title: article.title }).from(article).where(inArray(article.id, ids));
+}
+
+/** The authors of these articles, in their published order. */
+async function findAuthorsOf(articleIds: string[]) {
+  return db
+    .select({ articleId: authorship.articleId, id: author.id, name: author.name })
+    .from(authorship)
+    .innerJoin(author, eq(author.id, authorship.authorId))
+    .where(inArray(authorship.articleId, articleIds))
+    .orderBy(asc(authorship.position), asc(author.id));
+}
+
+/** The institutions each author had on these articles, with where they are. */
+async function findInstitutionsOf(articleIds: string[]) {
+  return db
+    .select({
+      articleId: authorshipInstitution.articleId,
+      authorId: authorshipInstitution.authorId,
+      name: institution.name,
+      countryCode: institution.countryCode,
+      city: institution.city,
+      latitude: institution.latitude,
+      longitude: institution.longitude,
+    })
+    .from(authorshipInstitution)
+    .innerJoin(institution, eq(institution.id, authorshipInstitution.institutionId))
+    .where(inArray(authorshipInstitution.articleId, articleIds))
+    .orderBy(asc(institution.name));
+}
+
 /** How the corpus use cases reach the database. `index.ts` injects it. */
-export const corpusRepository = { findArticles, findAuthors, findInstitutions, findSimilarArticles };
+export const corpusRepository = {
+  findArticles,
+  findAuthors,
+  findInstitutions,
+  findSimilarArticles,
+  rankArticles,
+  findArticlesById,
+  findAuthorsOf,
+  findInstitutionsOf,
+};
 
 export type CorpusRepository = typeof corpusRepository;

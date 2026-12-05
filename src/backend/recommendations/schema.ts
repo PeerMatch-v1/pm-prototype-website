@@ -7,8 +7,10 @@ import {
   text,
   timestamp,
   uuid,
+  vector,
 } from "drizzle-orm/pg-core";
-import { author } from "../corpus/schema";
+import { article, author } from "../corpus/schema";
+import { EMBEDDING_DIMENSIONS } from "../kernel/embedding-dimensions";
 import { neonAuthUser } from "../kernel/neon-auth";
 
 export const submission = pgTable(
@@ -21,6 +23,11 @@ export const submission = pgTable(
     title: text("title").notNull(),
     abstract: text("abstract").notNull(),
     keywords: text("keywords").array().notNull(),
+    embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }).notNull(),
+    embeddingModel: text("embedding_model").notNull(),
+    // The options behind the saved shortlist.
+    articleCount: integer("article_count").notNull(),
+    reviewersPerArticle: integer("reviewers_per_article").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [index("submission_userId_idx").on(table.userId)],
@@ -64,7 +71,13 @@ export const shortlistedReviewer = pgTable(
     authorId: text("author_id")
       .notNull()
       .references(() => author.id, { onDelete: "cascade" }),
-    // From 0 to 1. The shortlist is ranked by it.
+    // The article that led to the reviewer.
+    articleId: text("article_id")
+      .notNull()
+      .references(() => article.id, { onDelete: "cascade" }),
+    // The reviewer's place in the shortlist, from 0.
+    position: integer("position").notNull(),
+    // From 0 to 1.
     match: doublePrecision("match").notNull(),
   },
   (table) => [primaryKey({ columns: [table.submissionId, table.authorId] })],

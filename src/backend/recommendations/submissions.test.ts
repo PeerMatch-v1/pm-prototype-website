@@ -1,0 +1,183 @@
+import { beforeEach, describe, expect, test } from "vitest";
+import { createCreateSubmission } from "./create-submission";
+import { createOpenSubmission } from "./open-submission";
+import type { RecommendationsRepository, SavedSubmission } from "./repository";
+
+const MODEL = "model-a";
+const ANA = "user-ana";
+const RUI = "user-rui";
+
+type CorpusArticle = { id: string; title: string; match: number; model?: string; authors: string[] };
+
+let articles: CorpusArticle[];
+let embedded: string[];
+let embeddingFails: boolean;
+let saved: Map<string, SavedSubmission & { userId: string }>;
+
+const corpus = {
+  rankArticles: async (_embedding: number[], model: string) =>
+    articles.filter((article) => (article.model ?? MODEL) === model).sort((a, b) => b.match - a.match),
+  describeArticles: async (ids: string[]) =>
+    articles
+      .filter(({ id }) => ids.includes(id))
+      .map(({ id, title, authors }) => ({
+        id,
+        title,
+        authors: authors.map((name) => ({
+          id: name,
+          name,
+          institutions: [
+            { name: "Unplaced", countryCode: null, city: null, latitude: null, longitude: null },
+            { name: "UFRJ", countryCode: "BR", city: "Rio", latitude: -22.9, longitude: -43.2 },
+          ],
+        })),
+      })),
+};
+
+const embeddings = {
+  model: MODEL,
+  embedQuery: async (text: string) => {
+    if (embeddingFails) throw new Error("OpenRouter is down");
+    embedded.push(text);
+    return [1, 0];
+  },
+};
+
+const repository: RecommendationsRepository = {
+  create: async (submission) => {
+    const id = `S${saved.size + 1}`;
+    saved.set(id, { ...submission, id });
+    return id;
+  },
+  find: async (userId, id) => {
+    const submission = saved.get(id);
+    return submission?.userId === userId ? submission : undefined;
+  },
+};
+
+const createSubmission = createCreateSubmission({ repository, corpus, embeddings });
+const openSubmission = createOpenSubmission({ repository, corpus });
+
+const draft = {
+  title: "Biogas from cassava",
+  abstract: "We ferment cassava.",
+  keywords: ["biogas", "cassava"],
+  options: { articles: 10, reviewersPerArticle: 1 },
+};
+
+/** The reviewers Ana gets for a submission. */
+async function reviewersFor(options = draft.options) {
+  const id = await createSubmission(ANA, { ...draft, options });
+  return (await openSubmission(ANA, id))!.reviewers;
+}
+const names = (reviewers: { name: string }[]) => reviewers.map(({ name }) => name);
+
+beforeEach(() => {
+  articles = [];
+  embedded = [];
+  embeddingFails = false;
+  saved = new Map();
+});
+
+describe("getting a shortlist", () => {
+  test("recommends authors of the closest articles, closest first", async () => {
+    articles = [
+      { id: "W1", title: "Far", match: 0.3, authors: ["Far author"] },
+      { id: "W2", title: "Near", match: 0.7, authors: ["Near author"] },
+    ];
+
+    expect(await reviewersFor()).toEqual([
+      {
+        id: "Near author",
+        name: "Near author",
+        institution: { name: "UFRJ", countryCode: "BR", city: "Rio", latitude: -22.9, longitude: -43.2 },
+        match: { percentage: 70, label: "strong" },
+      },
+      expect.objectContaining({ name: "Far author", match: { percentage: 30, label: "very_weak" } }),
+    ]);
+  });
+
+  test("stays within both limits", async () => {
+    articles = [1, 2, 3, 4].map((n) => ({
+      id: `W${n}`,
+      title: `Article ${n}`,
+      match: 1 - n / 10,
+      authors: [`${n}a`, `${n}b`, `${n}c`],
+    }));
+
+    expect(names(await reviewersFor({ articles: 3, reviewersPerArticle: 2 }))).toEqual(["1a", "1b", "2a", "2b", "3a", "3b"]);
+  });
+
+  test("recommends nobody twice, and takes the next author instead", async () => {
+    articles = [
+      { id: "W1", title: "One", match: 0.9, authors: ["Ana"] },
+      { id: "W2", title: "Two", match: 0.8, authors: ["Ana", "Rui"] },
+      { id: "W3", title: "Three", match: 0.7, authors: ["Ana"] },
+    ];
+
+    expect(names(await reviewersFor())).toEqual(["Ana", "Rui"]);
+  });
+
+  test("gives one place to an article the corpus has twice", async () => {
+    articles = [
+      { id: "W1", title: "Xanthan Gum", match: 0.9, authors: ["A"] },
+      { id: "W2", title: "Xanthan gum", match: 0.89, authors: ["B"] },
+      { id: "W3", title: "Two", match: 0.8, authors: ["C"] },
+      { id: "W4", title: "Three", match: 0.7, authors: ["D"] },
+    ];
+
+    expect(names(await reviewersFor({ articles: 3, reviewersPerArticle: 1 }))).toEqual(["A", "C", "D"]);
+  });
+
+  test("ignores articles embedded with another model", async () => {
+    articles = [{ id: "W1", title: "One", match: 0.9, model: "model-b", authors: ["Ana"] }];
+
+    expect(await reviewersFor()).toEqual([]);
+  });
+
+  test.each([
+    [0.65, 65, "strong"],
+    [0.645, 65, "strong"],
+    [0.644, 64, "moderate"],
+    [0.495, 50, "moderate"],
+    [0.494, 49, "weak"],
+    [0.345, 35, "weak"],
+    [0.344, 34, "very_weak"],
+  ])("labels a match of %f from the %i%% the user sees", async (match, percentage, label) => {
+    articles = [{ id: "W1", title: "One", match, authors: ["Ana"] }];
+
+    expect((await reviewersFor())[0].match).toEqual({ percentage, label });
+  });
+
+  test("embeds the submission in the format of the corpus", async () => {
+    await reviewersFor();
+
+    expect(embedded).toEqual(["Biogas from cassava\n\nWe ferment cassava.\n\nbiogas, cassava"]);
+  });
+
+  test("saves nothing when the embedding fails", async () => {
+    embeddingFails = true;
+
+    await expect(createSubmission(ANA, draft)).rejects.toThrow("embedding");
+    expect(saved.size).toBe(0);
+  });
+});
+
+describe("opening a submission", () => {
+  test("shows the saved shortlist, even when the corpus has changed", async () => {
+    articles = [{ id: "W1", title: "One", match: 0.7, authors: ["Ana"] }];
+    const id = await createSubmission(ANA, draft);
+    articles.push({ id: "W2", title: "Closer", match: 0.9, authors: ["Rui"] });
+
+    const opened = await openSubmission(ANA, id);
+
+    expect(opened).toMatchObject({ id, ...draft });
+    expect(names(opened!.reviewers)).toEqual(["Ana"]);
+  });
+
+  test("finds nothing for someone else", async () => {
+    const id = await createSubmission(ANA, draft);
+
+    expect(await openSubmission(RUI, id)).toBeUndefined();
+  });
+});
