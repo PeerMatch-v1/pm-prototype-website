@@ -1,4 +1,4 @@
-import type { Match, Reviewer } from "@/contract/submissions";
+import type { Match } from "@/contract/submissions";
 
 /** From the strongest match to the weakest. */
 export const MATCHES: { label: Match["label"]; name: string; range: string; color: string; text: string }[] = [
@@ -21,11 +21,11 @@ export function MatchBadge({ match }: { match: Match }) {
 }
 
 /** Warns that even the best match is poor. */
-export function PoorMatches({ reviewers: [best] }: { reviewers: Reviewer[] }) {
-  if (best.match.percentage >= 50) return null;
+export function PoorMatches({ best }: { best: Match }) {
+  if (best.percentage >= 50) return null;
   return (
     <p className="pm-note" role="status">
-      No close matches. The best is {best.match.percentage}%, so these reviewers probably don&apos;t work on this topic.
+      No close matches. The best is {best.percentage}%, so these reviewers probably don&apos;t work on this topic.
     </p>
   );
 }

@@ -74,6 +74,10 @@ A reviewer the user asks to leave out of the recommendations for a submission.
 The reviewers recommended for a submission, ranked by match.
 _Avoid_: Recommendation, results
 
+**Author score**:
+A number out of 100 that chooses which authors of an article become reviewers. It combines their position on the article, education, and publication count.
+_Avoid_: Match, ranking
+
 **Match**:
 How close a reviewer's published articles are to a submission.
 _Avoid_: Score, similarity

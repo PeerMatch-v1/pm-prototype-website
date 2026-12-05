@@ -1,14 +1,16 @@
-import { and, asc, cosineDistance, desc, eq, inArray, isNotNull, sql, type SQLWrapper } from "drizzle-orm";
+import { and, asc, cosineDistance, desc, eq, inArray, isNotNull, sql, type SQL, type SQLWrapper } from "drizzle-orm";
 import { db } from "../kernel/db";
 import { EMBEDDING_DIMENSIONS } from "../kernel/embedding-dimensions";
 import {
   article,
+  articleKeyword,
   articleTopic,
   author,
   authorship,
   authorshipInstitution,
   education,
   institution,
+  keyword,
   topic,
 } from "./schema";
 
@@ -100,7 +102,15 @@ async function rankArticles(embedding: number[], embeddingModel: string) {
 
 /** The articles with these ids. */
 async function findArticlesById(ids: string[]) {
-  return db.select({ id: article.id, title: article.title }).from(article).where(inArray(article.id, ids));
+  return db
+    .select({
+      id: article.id,
+      title: article.title,
+      abstract: article.abstract,
+      publicationYear: article.publicationYear,
+    })
+    .from(article)
+    .where(inArray(article.id, ids));
 }
 
 /** The authors of these articles, in their published order. */
@@ -197,6 +207,35 @@ async function findInstitutionsOf(articleIds: string[]) {
     .orderBy(asc(institution.name));
 }
 
+/**
+ * The share of articles that use each term, and the share of those that have it in their
+ * keywords. A term also stands for its plural. Leaves out terms no article uses.
+ */
+async function measureTerms(terms: string[]) {
+  const wordsOf = (text: SQL) => sql`unnest(tsvector_to_array(to_tsvector('simple', ${text})))`;
+  const { rows } = await db.execute<{ term: string; usage: number; keywordShare: number }>(sql`
+    with form as (
+      select term, unnest(array[term, term || 's']) as word
+      from jsonb_array_elements_text(${JSON.stringify(terms)}::jsonb) term
+    ),
+    text_word as (
+      select ${article.id} as id, ${wordsOf(sql`${article.title} || ' ' || coalesce(${article.abstract}, '')`)} as word
+      from ${article}
+    ),
+    keyword_word as (
+      select ${articleKeyword.articleId} as id, ${wordsOf(sql`${keyword.name}`)} as word
+      from ${articleKeyword} join ${keyword} on ${keyword.id} = ${articleKeyword.keywordId}
+    ),
+    in_text as (select distinct term, id from text_word join form using (word)),
+    in_keywords as (select distinct term, id from keyword_word join form using (word))
+    select term,
+      count(*)::float / (select count(*) from ${article}) as usage,
+      count(in_keywords.id)::float / count(*) as "keywordShare"
+    from in_text left join in_keywords using (term, id)
+    group by term`);
+  return rows;
+}
+
 /** How the corpus use cases reach the database. `index.ts` injects it. */
 export const corpusRepository = {
   findArticles,
@@ -210,6 +249,7 @@ export const corpusRepository = {
   findCoAuthorIds,
   findAuthorsByName,
   findInstitutionsOf,
+  measureTerms,
 };
 
 export type CorpusRepository = typeof corpusRepository;

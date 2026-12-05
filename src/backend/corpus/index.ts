@@ -8,4 +8,4 @@ export const listArticles = createListArticles(corpusRepository);
 export const pairSimilarArticles = createPairSimilarArticles(corpusRepository);
 export const describeArticles = createDescribeArticles(corpusRepository);
 export const searchAuthors = createSearchAuthors(corpusRepository);
-export const { rankArticles, findAuthorsById, findCoAuthorIds } = corpusRepository;
+export const { rankArticles, findAuthorsById, findCoAuthorIds, measureTerms } = corpusRepository;

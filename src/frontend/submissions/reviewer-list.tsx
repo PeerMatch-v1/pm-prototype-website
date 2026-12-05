@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { MatchBadge } from "./match";
 import { placeOf, type RankedReviewer } from "./reviewers";
 
@@ -8,9 +8,11 @@ type Props = {
   onSelect: (id: string) => void;
   /** Shows everyone again. Missing when the list isn't filtered. */
   onClearFilter?: () => void;
+  /** What to say above the reviewers. */
+  children: ReactNode;
 };
 
-export function ReviewerList({ reviewers, selected, onSelect, onClearFilter }: Props) {
+export function ReviewerList({ reviewers, selected, onSelect, onClearFilter, children }: Props) {
   const list = useRef<HTMLElement>(null);
 
   // Brings a reviewer picked on the map into view, without moving the page.
@@ -34,6 +36,7 @@ export function ReviewerList({ reviewers, selected, onSelect, onClearFilter }: P
           </button>
         )}
       </header>
+      {children}
       <ul>
         {reviewers.map((reviewer) => (
           <li key={reviewer.id}>

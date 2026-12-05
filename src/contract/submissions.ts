@@ -60,6 +60,8 @@ const match = z.object({
 /** The highest degree on record. */
 const education = z.enum(["doctorate", "masters", "other"]).nullable();
 
+const otherArticle = z.object({ id: z.string(), title: z.string(), publicationYear: z.int(), match });
+
 const reviewer = z.object({
   id: z.string(),
   name: z.string(),
@@ -75,6 +77,36 @@ const reviewer = z.object({
     .nullable(),
   education,
   match,
+  /** The article that led to them, which is in `articles`. */
+  articleId: z.string(),
+  /** What else they wrote among the closest articles, closest first. */
+  otherArticles: z.array(otherArticle),
+});
+
+const article = z.object({
+  id: z.string(),
+  title: z.string(),
+  abstract: z.string().nullable(),
+  publicationYear: z.int(),
+  /** Its place among the closest, from 1. Null when it can no longer be compared. */
+  place: z.int().nullable(),
+  /** Distinctive terms it has in common with the submission, rarest first. Each also stands for its plural. */
+  sharedTerms: z.array(z.string()),
+  /** In their published order. */
+  authors: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      /** From 1. */
+      place: z.int(),
+      education,
+      publicationCount: z.int().nullable(),
+      /** The author score, from 0 to 100. */
+      score: z.number(),
+      /** They wrote the submission, or an article with someone who did. */
+      hasConflict: z.boolean(),
+    }),
+  ),
 });
 
 export const submissionResponse = z.object({
@@ -88,8 +120,13 @@ export const submissionResponse = z.object({
   options,
   /** The shortlist, closest match first. */
   reviewers: z.array(reviewer),
+  /** The articles that led to the reviewers. */
+  articles: z.array(article),
+  /** How many articles of the corpus have each match, from 0% to 100%. */
+  matchCounts: z.array(z.int()),
 });
 
 export type Match = z.infer<typeof match>;
+export type Article = z.infer<typeof article>;
 export type Reviewer = z.infer<typeof reviewer>;
 export type SubmissionResponse = z.infer<typeof submissionResponse>;

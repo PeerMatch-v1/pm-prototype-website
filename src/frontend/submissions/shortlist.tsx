@@ -1,22 +1,25 @@
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { SubmissionResponse } from "@/contract/submissions";
 import { MATCHES, PoorMatches } from "./match";
 import { ReviewerFilters } from "./reviewer-filters";
 import { ReviewerList } from "./reviewer-list";
-import { FILTERS, type Filter } from "./reviewers";
+import { FILTERS, placeOf, type Filter } from "./reviewers";
 import { RunAgain } from "./run-again";
+import { WhyReviewer } from "./why-reviewer";
 
 // Leaflet only works in the browser.
 const ReviewerMap = dynamic(() => import("./reviewer-map"), { ssr: false });
 
 type Props = { submission: SubmissionResponse; onRun: (submission: SubmissionResponse) => void };
 
-/** The options and filters, the list and the map, side by side when there is room. */
+/** The options and filters, the list and the map, side by side when there is room. The reasons come below. */
 export function Shortlist({ submission, onRun }: Props) {
   const { title, reviewers } = submission;
   const [filter, setFilter] = useState<Filter>();
   const [selected, setSelected] = useState<string>();
+
+  const why = useRef<HTMLElement>(null);
 
   const found = useMemo(() => {
     const ranked = reviewers.map((reviewer, index) => ({ ...reviewer, rank: index + 1 }));
@@ -32,7 +35,6 @@ export function Shortlist({ submission, onRun }: Props) {
 
   return (
     <>
-      {reviewers.length > 0 && <PoorMatches reviewers={reviewers} />}
       <div className="su-explorer">
         <aside className="ar-filters is-shown" aria-label="Options and filters">
           <details className="ar-section" open>
@@ -51,7 +53,9 @@ export function Shortlist({ submission, onRun }: Props) {
               selected={open.id}
               onSelect={setSelected}
               onClearFilter={filter && (() => setFilter(undefined))}
-            />
+            >
+              <PoorMatches best={reviewers[0].match} />
+            </ReviewerList>
             <section className="su-map" aria-label="Map">
               <ReviewerMap reviewers={found} selected={open.id} onSelect={setSelected} />
               <ul className="su-legend" aria-label="Match colors">
@@ -61,6 +65,15 @@ export function Shortlist({ submission, onRun }: Props) {
                   </li>
                 ))}
               </ul>
+              <div className="su-selected">
+                <span>
+                  <b>{open.name}</b>
+                  {placeOf(open)}
+                </span>
+                <button type="button" className="pm-btn pm-btn--small" onClick={() => why.current!.scrollIntoView()}>
+                  See why
+                </button>
+              </div>
             </section>
           </>
         ) : (
@@ -70,6 +83,7 @@ export function Shortlist({ submission, onRun }: Props) {
           </p>
         )}
       </div>
+      {open && <WhyReviewer ref={why} submission={submission} found={found} reviewer={open} onSelect={setSelected} />}
     </>
   );
 }

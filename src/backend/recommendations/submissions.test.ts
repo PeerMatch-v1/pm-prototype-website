@@ -10,11 +10,14 @@ const RUI = "user-rui";
 
 /** An author by name, or with what their author score depends on. */
 type CorpusAuthor = string | { name: string; educationTitles?: string[]; publicationCount?: number };
-type CorpusArticle = { id: string; title: string; match: number; model?: string; authors: CorpusAuthor[] };
+type CorpusArticle = { id: string; title: string; match: number; model?: string; abstract?: string; authors: CorpusAuthor[] };
+/** The share of articles that use a term, and how many of those have it in their keywords. */
+type TermUse = { term: string; usage: number; keywordShare: number };
 
 const nameOf = (author: CorpusAuthor) => (typeof author === "string" ? author : author.name);
 
 let articles: CorpusArticle[];
+let termUses: TermUse[];
 let embedded: string[];
 let embeddingFails: boolean;
 let saved: Map<string, SavedSubmission & { userId: string }>;
@@ -25,12 +28,15 @@ const corpus = {
   findAuthorsById: async (ids: string[]) => ids.map((id) => ({ id, name: id })),
   findCoAuthorIds: async (ids: string[]) =>
     articles.map(({ authors }) => authors.map(nameOf)).filter((authors) => authors.some((name) => ids.includes(name))).flat(),
+  measureTerms: async (terms: string[]) => termUses.filter(({ term }) => terms.includes(term)),
   describeArticles: async (ids: string[]) =>
     articles
       .filter(({ id }) => ids.includes(id))
-      .map(({ id, title, authors }) => ({
+      .map(({ id, title, abstract, authors }) => ({
         id,
         title,
+        abstract: abstract ?? null,
+        publicationYear: 2020,
         authors: authors.map((author, position) => ({
           position,
           publicationCount: null,
@@ -89,6 +95,7 @@ const names = (reviewers: { name: string }[]) => reviewers.map(({ name }) => nam
 
 beforeEach(() => {
   articles = [];
+  termUses = [];
   embedded = [];
   embeddingFails = false;
   embeddings.model = MODEL;
@@ -104,6 +111,8 @@ describe("getting a shortlist", () => {
 
     expect(await reviewersFor()).toEqual([
       {
+        articleId: "W2",
+        otherArticles: [],
         id: "Near author",
         name: "Near author",
         institution: { name: "UFRJ", countryCode: "BR", city: "Rio", latitude: -22.9, longitude: -43.2 },
@@ -345,5 +354,116 @@ describe("running a submission again", () => {
 
     expect(await runSubmission(RUI, id, options)).toBeUndefined();
     expect(await openSubmission(ANA, id)).toEqual(before);
+  });
+});
+
+describe("explaining a shortlist", () => {
+  /** A new submission, opened. */
+  async function open(changes: Partial<typeof draft> = {}) {
+    const id = await createSubmission(ANA, { ...draft, ...changes });
+    return (await openSubmission(ANA, id))!;
+  }
+
+  test("gives the place of each reviewer's article among the closest, without copies", async () => {
+    articles = [
+      { id: "W1", title: "One", match: 0.9, authors: ["Ana"] },
+      { id: "W2", title: "one", match: 0.89, authors: ["Ana"] },
+      { id: "W3", title: "Two", match: 0.8, authors: ["Rui"] },
+    ];
+
+    const { articles: explained } = await open();
+
+    expect(explained.map(({ id, place }) => [id, place])).toEqual([
+      ["W1", 1],
+      ["W3", 2],
+    ]);
+  });
+
+  test("counts how many articles have each match", async () => {
+    articles = [0.9, 0.101, 0.099].map((match, n) => ({ id: `W${n}`, title: `Article ${n}`, match, authors: ["Ana"] }));
+
+    const { matchCounts } = await open();
+
+    expect(matchCounts).toHaveLength(101);
+    expect([matchCounts[90], matchCounts[10], matchCounts[50]]).toEqual([1, 2, 0]);
+  });
+
+  test("has no places to give when the corpus was embedded again with another model", async () => {
+    articles = [{ id: "W1", title: "One", match: 0.9, authors: ["Ana"] }];
+    const id = await createSubmission(ANA, draft);
+    articles[0].model = "model-b";
+
+    const opened = await openSubmission(ANA, id);
+
+    expect(opened!.articles[0].place).toBeNull();
+    expect(names(opened!.reviewers)).toEqual(["Ana"]);
+  });
+
+  test("finds the distinctive terms both texts use, rarest first", async () => {
+    articles = [{ id: "W1", title: "Enzymes", match: 0.9, abstract: "The lipase of a biogas study, with gases and benefit.", authors: ["Ana"] }];
+    termUses = [
+      { term: "gases", usage: 0.05, keywordShare: 0.5 },
+      { term: "gase", usage: 0.05, keywordShare: 0.5 },
+      { term: "enzyme", usage: 0.12, keywordShare: 0.25 },
+      { term: "lipase", usage: 0.01, keywordShare: 0.9 },
+      { term: "study", usage: 0.13, keywordShare: 0.9 },
+      { term: "benefit", usage: 0.02, keywordShare: 0.24 },
+      { term: "cassava", usage: 0.01, keywordShare: 0.9 },
+    ];
+
+    const { articles: explained } = await open({
+      title: "An enzyme study",
+      abstract: "Lipase from cassava, gases, and their benefit.",
+    });
+
+    expect(explained[0].sharedTerms).toEqual(["lipase", "gases", "enzyme"]);
+  });
+
+  test("gives at most 6 shared terms", async () => {
+    const words = ["alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta"];
+    articles = [{ id: "W1", title: words.join(" "), match: 0.9, authors: ["Ana"] }];
+    termUses = words.map((term, n) => ({ term, usage: n / 100, keywordShare: 1 }));
+
+    expect((await open({ title: words.join(" ") })).articles[0].sharedTerms).toEqual(words.slice(0, 6));
+  });
+
+  test("compares the authors of the article, in their published order", async () => {
+    articles = [{ id: "W1", title: "One", match: 0.9, authors: ["First", { name: "Second", publicationCount: 12, educationTitles: ["PhD"] }] }];
+
+    expect((await open()).articles[0].authors).toEqual([
+      { id: "First", name: "First", place: 1, education: null, publicationCount: null, score: 50, hasConflict: false },
+      { id: "Second", name: "Second", place: 2, education: "doctorate", publicationCount: 12, score: 75, hasConflict: false },
+    ]);
+  });
+
+  test("points out the authors left out for a conflict", async () => {
+    articles = [
+      { id: "W1", title: "One", match: 0.9, authors: ["Co-author", "Stranger"] },
+      { id: "W2", title: "Two", match: 0.1, authors: ["Author", "Co-author"] },
+    ];
+
+    const { articles: explained } = await open({ authorIds: ["Author"] });
+
+    expect(explained[0].authors.map(({ name, hasConflict }) => [name, hasConflict])).toEqual([
+      ["Co-author", true],
+      ["Stranger", false],
+    ]);
+  });
+
+  test("gives the reviewer's other close articles, closest first", async () => {
+    articles = [
+      { id: "W1", title: "One", match: 0.9, authors: ["Ana"] },
+      { id: "W2", title: "one", match: 0.89, authors: ["Ana"] },
+      { id: "W3", title: "Two", match: 0.8, authors: ["Rui", "Ana"] },
+      { id: "W4", title: "Three", match: 0.5, authors: ["Ana"] },
+    ];
+
+    const { reviewers } = await open();
+
+    expect(reviewers[0].otherArticles).toEqual([
+      { id: "W3", title: "Two", publicationYear: 2020, match: { percentage: 80, label: "strong" } },
+      { id: "W4", title: "Three", publicationYear: 2020, match: { percentage: 50, label: "moderate" } },
+    ]);
+    expect(reviewers[1].otherArticles).toEqual([]);
   });
 });

@@ -29,7 +29,7 @@ flowchart LR
 | `src/contract/` | Zod schemas of each endpoint's request and response. The only code both sides share. |
 | `src/backend/kernel/` | Shared infrastructure: environment, database connection, AI clients, sign-in. |
 | `src/backend/corpus/` | The articles users browse, and everything linked to them. |
-| `src/backend/recommendations/` | Submissions, shortlists, and excluded reviewers. Only tables for now. |
+| `src/backend/recommendations/` | Submissions and their shortlists. Excluded reviewers have only a table for now. |
 | `src/backend/assistant/` | The chat. Only its table for now. |
 | `seed/` | The command that imports a corpus run. The app never uses it. |
 | `drizzle/` | Generated migrations. |
@@ -49,5 +49,4 @@ flowchart LR
 
 ## Not built yet
 
-- Article submission and the reviewer shortlist
 - Chat
