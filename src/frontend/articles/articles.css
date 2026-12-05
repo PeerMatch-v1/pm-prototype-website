@@ -170,7 +170,9 @@
   .ar-page { height: auto; min-height: 100dvh; padding: 14px 14px 0; }
   .ar-nav { padding: 12px 16px; }
   .ar-nav__search { order: 1; flex: 1 0 100%; max-width: none; }
-  .ar-nav__account { flex-wrap: wrap; }
+  .ar-nav nav { flex-wrap: wrap; }
+  .ar-nav nav a { padding: 5px 8px; font-size: 14px; }
+  .ar-nav__account { flex: 1 1 0; flex-wrap: wrap; justify-content: end; text-align: right; }
   .ar-explorer { display: grid; grid-template: none; height: auto; }
   .ar-explorer > * { grid-area: auto; overflow: visible; min-width: 0; }
   .ar-explorer > .ar-toggle { display: flex; }
