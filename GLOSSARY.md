@@ -77,6 +77,10 @@ What keeps someone from reviewing a submission: they wrote it, or share an artic
 **Excluded reviewer**:
 A reviewer the user asks to leave out of the recommendations for a submission.
 
+**Range**:
+How far from a place the reviewers of a submission can be, in kilometers.
+_Avoid_: Radius
+
 **Shortlist**:
 The reviewers recommended for a submission, ranked by match.
 _Avoid_: Recommendation, results

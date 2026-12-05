@@ -1,11 +1,12 @@
 import { ARTICLE_COUNTS, REVIEWERS_PER_ARTICLE, type Options } from "@/contract/submissions";
+import { RangeField } from "./range-field";
 
 const FIELDS = [
   { option: "articles", label: "Closest articles to use", choices: ARTICLE_COUNTS },
   { option: "reviewersPerArticle", label: "Most reviewers per article", choices: REVIEWERS_PER_ARTICLE },
 ] as const;
 
-/** What decides how long the shortlist is. */
+/** What decides how long the shortlist is, and how far away its reviewers can be. */
 export function OptionFields({ options, onChange }: { options: Options; onChange: (options: Options) => void }) {
   return (
     <div className="su-options">
@@ -23,6 +24,7 @@ export function OptionFields({ options, onChange }: { options: Options; onChange
           </select>
         </label>
       ))}
+      <RangeField range={options.range} onChange={(range) => onChange({ ...options, range })} />
     </div>
   );
 }

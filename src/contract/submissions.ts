@@ -4,6 +4,8 @@ import { z } from "zod";
 export const ARTICLE_COUNTS = [3, 5, 10, 15, 20];
 /** The most reviewers that can be taken from one article. */
 export const REVIEWERS_PER_ARTICLE = [1, 2, 3, 4, 5];
+/** How far from the user reviewers can be, in kilometers. */
+export const DISTANCES = [50, 100, 250, 500, 1000, 2500, 5000];
 
 const oneOf = (choices: number[]) => z.int().refine((value) => choices.includes(value), `Choose ${choices.join(", ")}`);
 
@@ -11,6 +13,14 @@ const oneOf = (choices: number[]) => z.int().refine((value) => choices.includes(
 export const options = z.object({
   articles: oneOf(ARTICLE_COUNTS),
   reviewersPerArticle: oneOf(REVIEWERS_PER_ARTICLE),
+  /** Without one, reviewers can be anywhere. */
+  range: z
+    .object({
+      latitude: z.number().min(-90).max(90),
+      longitude: z.number().min(-180).max(180),
+      kilometers: oneOf(DISTANCES),
+    })
+    .optional(),
 });
 
 export type Options = z.infer<typeof options>;
@@ -104,6 +114,8 @@ const article = z.object({
       score: z.number(),
       /** They wrote the submission, or an article with someone who did. */
       hasConflict: z.boolean(),
+      /** They are too far away, or where they are isn't known. */
+      isOutOfRange: z.boolean(),
     }),
   ),
 });

@@ -1,19 +1,14 @@
 import { scoreAuthors } from "./author-score";
-import type { Article, Author, Corpus } from "./corpus";
+import type { Article, Corpus } from "./corpus";
 import { highestLevel } from "./education-level";
 import { describeMatch } from "./match";
+import { institutionOf, isInRange, type Range } from "./range";
 import type { RecommendationsRepository } from "./repository";
 import { sharedTerms, termsOf } from "./shared-terms";
 import { findConflicts, isCopy, withoutCopies } from "./shortlist";
 
 /** How many of the closest articles a reviewer's other articles are looked for in. */
 const CLOSE_ARTICLES = 20;
-
-/** The first located institution the author had on the article. */
-function institutionOf({ institutions }: Author) {
-  const located = institutions.find(({ latitude, longitude }) => latitude !== null && longitude !== null);
-  return located ?? institutions[0] ?? null;
-}
 
 /** How many articles have each percentage, from 0 to 100. */
 function countMatches(ranked: { match: number }[]) {
@@ -23,10 +18,10 @@ function countMatches(ranked: { match: number }[]) {
 }
 
 /** The authors of an article in their published order, with what chose among them. */
-function compareAuthors(article: Article, conflicts: Set<string>) {
+function compareAuthors(article: Article, conflicts: Set<string>, range?: Range) {
   return scoreAuthors(article.authors)
     .sort((a, b) => a.position - b.position)
-    .map(({ id, name, position, education, publicationCount, score }) => ({
+    .map(({ id, name, position, education, publicationCount, score, institutions }) => ({
       id,
       name,
       place: position + 1,
@@ -34,6 +29,7 @@ function compareAuthors(article: Article, conflicts: Set<string>) {
       publicationCount,
       score,
       hasConflict: conflicts.has(id),
+      isOutOfRange: !isInRange({ institutions }, range),
     }));
 }
 
@@ -96,7 +92,7 @@ export function createOpenSubmission(dependencies: {
         publicationYear: article.publicationYear,
         place: index < 0 ? null : index + 1,
         sharedTerms: sharedTerms(submission, article, termUses),
-        authors: compareAuthors(article, conflicts),
+        authors: compareAuthors(article, conflicts, options.range),
       };
     });
 

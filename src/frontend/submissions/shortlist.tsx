@@ -78,7 +78,9 @@ export function Shortlist({ submission, onRun }: Props) {
           </>
         ) : (
           <p className="ar-none su-nobody">
-            Nobody could be shortlisted for this submission. Use more articles and run it again.
+            {submission.options.range
+              ? "Nobody could be shortlisted this close to you. Choose a longer distance and run it again."
+              : "Nobody could be shortlisted for this submission. Use more articles and run it again."}
           </p>
         )}
       </div>

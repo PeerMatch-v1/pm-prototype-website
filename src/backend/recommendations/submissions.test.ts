@@ -3,13 +3,19 @@ import { createCreateSubmission } from "./create-submission";
 import { createOpenSubmission } from "./open-submission";
 import type { RecommendationsRepository, SavedSubmission } from "./repository";
 import { createRunSubmission } from "./run-submission";
+import type { Options } from "./shortlist";
 
 const MODEL = "model-a";
 const ANA = "user-ana";
 const RUI = "user-rui";
 
-/** An author by name, or with what their author score depends on. */
-type CorpusAuthor = string | { name: string; educationTitles?: string[]; publicationCount?: number };
+type Institution = { name: string; countryCode: string | null; city: string | null; latitude: number | null; longitude: number | null };
+const UNPLACED: Institution = { name: "Unplaced", countryCode: null, city: null, latitude: null, longitude: null };
+const UFRJ: Institution = { name: "UFRJ", countryCode: "BR", city: "Rio", latitude: -22.9, longitude: -43.2 };
+const USP: Institution = { name: "USP", countryCode: "BR", city: "São Paulo", latitude: -23.55, longitude: -46.63 };
+
+/** An author by name, or with what their author score and location depend on. */
+type CorpusAuthor = string | { name: string; educationTitles?: string[]; publicationCount?: number; institutions?: Institution[] };
 type CorpusArticle = { id: string; title: string; match: number; model?: string; abstract?: string; authors: CorpusAuthor[] };
 /** The share of articles that use a term, and how many of those have it in their keywords. */
 type TermUse = { term: string; usage: number; keywordShare: number };
@@ -41,11 +47,8 @@ const corpus = {
           position,
           publicationCount: null,
           educationTitles: [],
+          institutions: [UNPLACED, UFRJ],
           ...(typeof author === "string" ? { id: author, name: author } : { id: author.name, ...author }),
-          institutions: [
-            { name: "Unplaced", countryCode: null, city: null, latitude: null, longitude: null },
-            { name: "UFRJ", countryCode: "BR", city: "Rio", latitude: -22.9, longitude: -43.2 },
-          ],
         })),
       })),
 };
@@ -83,7 +86,7 @@ const draft = {
   abstract: "We ferment cassava.",
   keywords: ["biogas", "cassava"],
   authorIds: [] as string[],
-  options: { articles: 10, reviewersPerArticle: 1 },
+  options: { articles: 10, reviewersPerArticle: 1 } as Options,
 };
 
 /** The reviewers Ana gets for a submission. */
@@ -115,7 +118,7 @@ describe("getting a shortlist", () => {
         otherArticles: [],
         id: "Near author",
         name: "Near author",
-        institution: { name: "UFRJ", countryCode: "BR", city: "Rio", latitude: -22.9, longitude: -43.2 },
+        institution: UFRJ,
         education: null,
         match: { percentage: 70, label: "strong" },
       },
@@ -252,6 +255,57 @@ describe("choosing among an article's authors", () => {
     ];
 
     expect(names(await reviewersFor())).toEqual(["Ana", "Third"]);
+  });
+});
+
+describe("a range", () => {
+  // About 360 km from UFRJ.
+  const nearUsp = (kilometers: number): Options => ({
+    articles: 3,
+    reviewersPerArticle: 1,
+    range: { latitude: -23.55, longitude: -46.63, kilometers },
+  });
+
+  test("leaves out reviewers farther away, and takes the next best author", async () => {
+    articles = [{ id: "W1", title: "One", match: 0.9, authors: ["In Rio", { name: "In São Paulo", institutions: [USP] }] }];
+
+    expect(names(await reviewersFor(nearUsp(350)))).toEqual(["In São Paulo"]);
+    expect(names(await reviewersFor(nearUsp(370)))).toEqual(["In Rio"]);
+  });
+
+  test("goes on to farther matches until enough articles have someone in range", async () => {
+    const far = [1, 2, 3, 4].map((n) => ({ id: `F${n}`, title: `Far ${n}`, match: 0.9, authors: [`Far ${n}`] }));
+    const near = [1, 2, 3, 4].map((n) => ({
+      id: `N${n}`,
+      title: `Near ${n}`,
+      match: 0.8 - n / 10,
+      authors: [{ name: `Near ${n}`, institutions: [USP] }],
+    }));
+    articles = [...far, ...near];
+
+    expect(names(await reviewersFor(nearUsp(100)))).toEqual(["Near 1", "Near 2", "Near 3"]);
+  });
+
+  test("leaves out reviewers without a known location", async () => {
+    articles = [
+      { id: "W1", title: "One", match: 0.9, authors: [{ name: "Unplaced", institutions: [UNPLACED] }] },
+      { id: "W2", title: "Two", match: 0.8, authors: [{ name: "Nowhere", institutions: [] }] },
+    ];
+
+    expect(await reviewersFor(nearUsp(5000))).toEqual([]);
+  });
+
+  test("is saved, and points out the authors it left out", async () => {
+    articles = [{ id: "W1", title: "One", match: 0.9, authors: ["In Rio", { name: "In São Paulo", institutions: [USP] }] }];
+    const options = nearUsp(100);
+
+    const opened = await openSubmission(ANA, await createSubmission(ANA, { ...draft, options }));
+
+    expect(opened!.options).toEqual(options);
+    expect(opened!.articles[0].authors.map(({ name, isOutOfRange }) => [name, isOutOfRange])).toEqual([
+      ["In Rio", true],
+      ["In São Paulo", false],
+    ]);
   });
 });
 
@@ -431,8 +485,8 @@ describe("explaining a shortlist", () => {
     articles = [{ id: "W1", title: "One", match: 0.9, authors: ["First", { name: "Second", publicationCount: 12, educationTitles: ["PhD"] }] }];
 
     expect((await open()).articles[0].authors).toEqual([
-      { id: "First", name: "First", place: 1, education: null, publicationCount: null, score: 50, hasConflict: false },
-      { id: "Second", name: "Second", place: 2, education: "doctorate", publicationCount: 12, score: 75, hasConflict: false },
+      { id: "First", name: "First", place: 1, education: null, publicationCount: null, score: 50, hasConflict: false, isOutOfRange: false },
+      { id: "Second", name: "Second", place: 2, education: "doctorate", publicationCount: 12, score: 75, hasConflict: false, isOutOfRange: false },
     ]);
   });
 
