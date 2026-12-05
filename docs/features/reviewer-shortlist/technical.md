@@ -29,7 +29,7 @@ A failed embedding saves nothing. The submission and its shortlist are saved tog
 | `shared-terms.ts` | Finds the terms to highlight |
 | `embed.ts` | Embeds a submission |
 
-The screens are in `src/frontend/submissions/`. The map uses Leaflet with OpenStreetMap. `submissions.test.ts` tests the use cases with fakes for the repository, the corpus, and the embeddings.
+The screens are in `src/frontend/submissions/`. The map uses Leaflet with MapTiler, or with OpenStreetMap when `NEXT_PUBLIC_MAPTILER_KEY` is not set. `submissions.test.ts` tests the use cases with fakes for the repository, the corpus, and the embeddings.
 
 ## Comparing
 
