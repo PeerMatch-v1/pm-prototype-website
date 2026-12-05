@@ -19,12 +19,24 @@ const article = z.object({
   ),
 });
 
+const place = z.object({
+  /** The institution's name, as the articles' authors give it. */
+  name: z.string(),
+  countryCode: z.string().nullable(),
+  city: z.string().nullable(),
+  latitude: z.number(),
+  longitude: z.number(),
+});
+
 export const articlesResponse = z.object({
   /** Every article, most cited first. */
   articles: z.array(article),
+  /** Where the institutions with a known location are. */
+  places: z.array(place),
 });
 
 export type Article = z.infer<typeof article>;
+export type Place = z.infer<typeof place>;
 export type ArticlesResponse = z.infer<typeof articlesResponse>;
 
 // GET /api/v1/articles/similar
