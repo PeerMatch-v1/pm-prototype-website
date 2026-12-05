@@ -1,5 +1,4 @@
 "use client";
-// PROTOTYPE: the corpus on the world, from map variants C and F. It reuses the world map of the articles page.
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { articlesResponse, similarArticlesResponse } from "@/contract/articles";
