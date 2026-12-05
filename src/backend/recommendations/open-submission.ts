@@ -1,4 +1,5 @@
 import type { Author, Corpus } from "./corpus";
+import { highestDegree } from "./degree";
 import { describeMatch } from "./match";
 import type { RecommendationsRepository } from "./repository";
 
@@ -26,7 +27,13 @@ export function createOpenSubmission(dependencies: {
     const reviewers = shortlist.flatMap(({ authorId, articleId, match }) => {
       const author = articleById.get(articleId)?.authors.find((author) => author.id === authorId);
       if (!author) return [];
-      return { id: author.id, name: author.name, institution: institutionOf(author), match: describeMatch(match) };
+      return {
+        id: author.id,
+        name: author.name,
+        institution: institutionOf(author),
+        education: highestDegree(author.educationTitles),
+        match: describeMatch(match),
+      };
     });
     return { id, title, abstract, keywords, options, reviewers };
   };

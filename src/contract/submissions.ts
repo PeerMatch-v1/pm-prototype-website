@@ -45,6 +45,9 @@ const match = z.object({
   label: z.enum(["strong", "moderate", "weak", "very_weak"]),
 });
 
+/** The highest degree on record. */
+const education = z.enum(["doctorate", "masters", "other"]).nullable();
+
 const reviewer = z.object({
   id: z.string(),
   name: z.string(),
@@ -58,6 +61,7 @@ const reviewer = z.object({
       longitude: z.number().nullable(),
     })
     .nullable(),
+  education,
   match,
 });
 

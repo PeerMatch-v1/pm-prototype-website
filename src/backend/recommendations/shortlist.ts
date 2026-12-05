@@ -1,3 +1,4 @@
+import { scoreAuthors } from "./author-score";
 import type { Corpus } from "./corpus";
 
 export type Options = {
@@ -18,7 +19,7 @@ export function withoutCopies<T extends { title: string }>(ranked: T[]) {
   });
 }
 
-/** Takes reviewers from the authors of the closest articles, closest first. */
+/** Takes reviewers from the authors of the closest articles, closest first. The author score chooses among the authors. */
 export async function shortlist(embedding: number[], embeddingModel: string, options: Options, corpus: Corpus) {
   const ranked = withoutCopies(await corpus.rankArticles(embedding, embeddingModel)).slice(0, options.articles);
   const articles = await corpus.describeArticles(ranked.map(({ id }) => id));
@@ -26,7 +27,7 @@ export async function shortlist(embedding: number[], embeddingModel: string, opt
 
   const reviewers = new Map<string, Shortlisted>();
   for (const { id: articleId, match } of ranked) {
-    const available = (authorsOf.get(articleId) ?? []).filter(({ id }) => !reviewers.has(id));
+    const available = scoreAuthors(authorsOf.get(articleId) ?? []).filter(({ id }) => !reviewers.has(id));
     for (const { id: authorId } of available.slice(0, options.reviewersPerArticle)) {
       reviewers.set(authorId, { authorId, articleId, match });
     }

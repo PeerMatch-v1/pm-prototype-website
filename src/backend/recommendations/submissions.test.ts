@@ -7,7 +7,9 @@ const MODEL = "model-a";
 const ANA = "user-ana";
 const RUI = "user-rui";
 
-type CorpusArticle = { id: string; title: string; match: number; model?: string; authors: string[] };
+/** An author by name, or with what their author score depends on. */
+type CorpusAuthor = string | { name: string; educationTitles?: string[]; publicationCount?: number };
+type CorpusArticle = { id: string; title: string; match: number; model?: string; authors: CorpusAuthor[] };
 
 let articles: CorpusArticle[];
 let embedded: string[];
@@ -23,9 +25,11 @@ const corpus = {
       .map(({ id, title, authors }) => ({
         id,
         title,
-        authors: authors.map((name) => ({
-          id: name,
-          name,
+        authors: authors.map((author, position) => ({
+          position,
+          publicationCount: null,
+          educationTitles: [],
+          ...(typeof author === "string" ? { id: author, name: author } : { id: author.name, ...author }),
           institutions: [
             { name: "Unplaced", countryCode: null, city: null, latitude: null, longitude: null },
             { name: "UFRJ", countryCode: "BR", city: "Rio", latitude: -22.9, longitude: -43.2 },
@@ -91,6 +95,7 @@ describe("getting a shortlist", () => {
         id: "Near author",
         name: "Near author",
         institution: { name: "UFRJ", countryCode: "BR", city: "Rio", latitude: -22.9, longitude: -43.2 },
+        education: null,
         match: { percentage: 70, label: "strong" },
       },
       expect.objectContaining({ name: "Far author", match: { percentage: 30, label: "very_weak" } }),
@@ -160,6 +165,72 @@ describe("getting a shortlist", () => {
 
     await expect(createSubmission(ANA, draft)).rejects.toThrow("embedding");
     expect(saved.size).toBe(0);
+  });
+});
+
+describe("choosing among an article's authors", () => {
+  /** Who is recommended, best author score first. */
+  async function chosenFrom(authors: CorpusAuthor[], reviewersPerArticle = 1) {
+    articles = [{ id: "W1", title: "One", match: 0.7, authors }];
+    return names(await reviewersFor({ articles: 10, reviewersPerArticle }));
+  }
+
+  test("prefers the first author when the others have little more", async () => {
+    expect(
+      await chosenFrom([
+        { name: "First", publicationCount: 10 },
+        { name: "Second", publicationCount: 12, educationTitles: ["Mestre"] },
+      ]),
+    ).toEqual(["First"]);
+  });
+
+  test("prefers a later author with a fuller record", async () => {
+    expect(await chosenFrom(["First", { name: "Second", publicationCount: 12, educationTitles: ["PhD"] }])).toEqual(["Second"]);
+  });
+
+  test("gives an equal score to the earlier author", async () => {
+    // The second author and the tenth both score 25.
+    const others = ["3", "4", "5", "6", "7", "8", "9"];
+    const authors = ["First", "Second", ...others, { name: "Tenth", publicationCount: 12 }];
+
+    expect(await chosenFrom(authors, 3)).toEqual(["First", "Second", "Tenth"]);
+  });
+
+  test("can recommend an author nothing is known about", async () => {
+    expect(await chosenFrom(["Only"])).toEqual(["Only"]);
+  });
+
+  test.each([
+    ["doctorate", ["PhD", "Ph. D. in Chemistry", "P.hD", "Doutorado", "Doutora em Ciências", "D.Sc.", "Dr.", "Pós-Doutorado", "Postdoctoral fellow"]],
+    ["masters", ["Mestre", "Mestrado em Química", "M.Sc.", "Master's degree", "MS"]],
+    ["other", ["Bacharel", "Chemical Engineer", "PhD student", "Doutorando", "Mestranda", "MBA"]],
+    [null, [" "]],
+  ])("reads the degree %s from what people recorded", async (education, titles) => {
+    articles = titles.map((title, n) => ({
+      id: title,
+      title,
+      match: 0.9 - n / 100,
+      authors: [{ name: title, educationTitles: [title] }],
+    }));
+
+    const reviewers = await reviewersFor();
+
+    expect(reviewers.map((reviewer) => [reviewer.name, reviewer.education])).toEqual(titles.map((title) => [title, education]));
+  });
+
+  test("counts the highest degree", async () => {
+    articles = [{ id: "W1", title: "One", match: 0.7, authors: [{ name: "Ana", educationTitles: ["Bacharel", "PhD", "Mestre"] }] }];
+
+    expect((await reviewersFor())[0].education).toBe("doctorate");
+  });
+
+  test("takes the next best author when the best is already on the shortlist", async () => {
+    articles = [
+      { id: "W1", title: "One", match: 0.9, authors: ["Ana"] },
+      { id: "W2", title: "Two", match: 0.8, authors: ["Ana", "Second", { name: "Third", educationTitles: ["PhD"] }] },
+    ];
+
+    expect(names(await reviewersFor())).toEqual(["Ana", "Third"]);
   });
 });
 

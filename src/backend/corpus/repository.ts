@@ -1,4 +1,4 @@
-import { and, asc, cosineDistance, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, cosineDistance, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "../kernel/db";
 import { EMBEDDING_DIMENSIONS } from "../kernel/embedding-dimensions";
 import {
@@ -7,6 +7,7 @@ import {
   author,
   authorship,
   authorshipInstitution,
+  education,
   institution,
   topic,
 } from "./schema";
@@ -104,8 +105,21 @@ async function findArticlesById(ids: string[]) {
 
 /** The authors of these articles, in their published order. */
 async function findAuthorsOf(articleIds: string[]) {
+  const educationTitles = db
+    .select({ title: education.roleTitle })
+    .from(education)
+    .where(and(eq(education.authorId, author.id), isNotNull(education.roleTitle)));
+
   return db
-    .select({ articleId: authorship.articleId, id: author.id, name: author.name })
+    .select({
+      articleId: authorship.articleId,
+      id: author.id,
+      name: author.name,
+      position: authorship.position,
+      publicationCount: author.publicationCount,
+      // What they called their degrees, in their own words.
+      educationTitles: sql<string[]>`array(${educationTitles})`,
+    })
     .from(authorship)
     .innerJoin(author, eq(author.id, authorship.authorId))
     .where(inArray(authorship.articleId, articleIds))
