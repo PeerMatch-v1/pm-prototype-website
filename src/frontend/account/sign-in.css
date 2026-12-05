@@ -1,0 +1,28 @@
+/* The sign-in page: a card on ink, with reviewers floating around it. */
+
+.si-page { min-height: 100dvh; overflow: hidden; background: radial-gradient(60% 60% at 50% 55%, #23468F 0%, var(--pm-ink) 70%); }
+.si-page > header { padding: 22px 28px; background: none; }
+.si-stage { position: relative; display: grid; place-items: center; min-height: calc(100dvh - 82px); padding: 20px 20px 90px; }
+
+/* Six faces on an ellipse around the card, bobbing out of step. */
+.si-face { --angle: calc(var(--place) * 60deg + 20deg); position: absolute; top: 50%; left: 50%; width: 72px; height: 72px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); translate: calc(-50% + cos(var(--angle)) * min(400px, 40vw)) calc(-50% + sin(var(--angle)) * min(270px, 34vh)); animation: si-bob 4s ease-in-out calc(var(--place) * -.7s) infinite alternate; }
+@keyframes si-bob { to { margin-top: -14px; } }
+
+.si-card { position: relative; z-index: 1; width: min(440px, 100%); padding: 32px; border: 2px solid var(--pm-heading); border-radius: 20px; background: #fff; box-shadow: 8px 8px 0 var(--pm-yellow); text-align: center; }
+.si-card .pm-brand { justify-content: center; margin-bottom: 18px; }
+.pm a.si-brand--dark { color: var(--pm-heading); }
+.si-card h1 { color: var(--pm-heading); font: 800 32px/1.1 var(--pm-font-title); letter-spacing: -.02em; }
+.si-lede { margin-top: 8px; color: var(--pm-muted); }
+.si-google { display: grid; gap: 12px; margin: 24px 0 14px; text-align: left; }
+.si-google .pm-btn { width: 100%; }
+.si-fine { color: var(--pm-muted); font-size: 13px; }
+.si-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid var(--pm-line); color: var(--pm-muted); font-size: 13px; list-style: none; }
+.si-facts li { padding: 4px 10px; border-radius: 999px; background: var(--pm-page); }
+.si-facts b { color: var(--pm-heading); }
+
+@media (max-width: 900px) {
+  .si-face { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .si-face { animation: none; }
+}
