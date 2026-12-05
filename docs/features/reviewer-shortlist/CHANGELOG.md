@@ -1,5 +1,12 @@
 # Changelog: Reviewer shortlist
 
+## 2026-12-05: MapTiler map
+
+- Spec: none. Pull request: #31
+- The map shows MapTiler's streets-v4 style, with its logo and credits, when `NEXT_PUBLIC_MAPTILER_KEY` is set. Without it, the map keeps OpenStreetMap.
+- The light lines between tiles at half zoom levels are gone.
+- To use it, set `NEXT_PUBLIC_MAPTILER_KEY` and restart or redeploy.
+
 ## 2026-12-04: Reviewer shortlist
 
 - Spec: #14 (milestone "Reviewer shortlist")
