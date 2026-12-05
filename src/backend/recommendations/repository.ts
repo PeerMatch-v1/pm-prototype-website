@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { db } from "../kernel/db";
 import { shortlistedReviewer, submission, submissionAuthor } from "./schema";
 import type { Options, Shortlisted } from "./shortlist";
@@ -45,6 +45,16 @@ async function create({ options, authors, shortlist, ...values }: NewSubmission)
   return id;
 }
 
+/** The user's submissions, newest first. */
+async function list(userId: string) {
+  const rows = await db
+    .select({ id: submission.id, title: submission.title, createdAt: submission.createdAt })
+    .from(submission)
+    .where(eq(submission.userId, userId))
+    .orderBy(desc(submission.createdAt), asc(submission.id));
+  return rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }));
+}
+
 /** A submission, when it belongs to the user. */
 async function find(userId: string, id: string): Promise<SavedSubmission | undefined> {
   const [[saved], authors, shortlist] = await db.batch([
@@ -73,7 +83,22 @@ async function find(userId: string, id: string): Promise<SavedSubmission | undef
   return { ...values, options: { articles: articleCount, reviewersPerArticle }, authors, shortlist };
 }
 
+type Run = Pick<SavedSubmission, "embedding" | "embeddingModel" | "options" | "shortlist">;
+
+/** Replaces the shortlist of a submission, with what it came from. */
+async function replaceShortlist(id: string, { embedding, embeddingModel, options, shortlist }: Run) {
+  const { articles: articleCount, reviewersPerArticle } = options;
+  await db.batch([
+    db
+      .update(submission)
+      .set({ embedding, embeddingModel, articleCount, reviewersPerArticle })
+      .where(eq(submission.id, id)),
+    db.delete(shortlistedReviewer).where(eq(shortlistedReviewer.submissionId, id)),
+    ...insertShortlist(id, shortlist),
+  ]);
+}
+
 /** How the recommendations use cases reach the database. `index.ts` injects it. */
-export const recommendationsRepository = { create, find };
+export const recommendationsRepository = { create, list, find, replaceShortlist };
 
 export type RecommendationsRepository = typeof recommendationsRepository;

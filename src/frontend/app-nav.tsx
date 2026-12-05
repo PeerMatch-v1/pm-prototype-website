@@ -5,6 +5,7 @@ import { Account } from "@/frontend/account/account";
 
 const PAGES = [
   { href: "/articles", name: "Articles" },
+  { href: "/submissions", name: "Submissions" },
   { href: "/submissions/new", name: "New submission" },
 ];
 

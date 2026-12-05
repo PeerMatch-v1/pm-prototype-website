@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from "vitest";
 import { createCreateSubmission } from "./create-submission";
 import { createOpenSubmission } from "./open-submission";
 import type { RecommendationsRepository, SavedSubmission } from "./repository";
+import { createRunSubmission } from "./run-submission";
 
 const MODEL = "model-a";
 const ANA = "user-ana";
@@ -52,7 +53,7 @@ const embeddings = {
   },
 };
 
-const repository: RecommendationsRepository = {
+const repository: Omit<RecommendationsRepository, "list"> = {
   create: async (submission) => {
     const id = `S${saved.size + 1}`;
     saved.set(id, { ...submission, id });
@@ -62,10 +63,14 @@ const repository: RecommendationsRepository = {
     const submission = saved.get(id);
     return submission?.userId === userId ? submission : undefined;
   },
+  replaceShortlist: async (id, changes) => {
+    saved.set(id, { ...saved.get(id)!, ...changes });
+  },
 };
 
 const createSubmission = createCreateSubmission({ repository, corpus, embeddings });
 const openSubmission = createOpenSubmission({ repository, corpus });
+const runSubmission = createRunSubmission({ repository, corpus, embeddings });
 
 const draft = {
   title: "Biogas from cassava",
@@ -86,6 +91,7 @@ beforeEach(() => {
   articles = [];
   embedded = [];
   embeddingFails = false;
+  embeddings.model = MODEL;
   saved = new Map();
 });
 
@@ -281,5 +287,63 @@ describe("opening a submission", () => {
     const id = await createSubmission(ANA, draft);
 
     expect(await openSubmission(RUI, id)).toBeUndefined();
+  });
+});
+
+describe("running a submission again", () => {
+  const options = { articles: 3, reviewersPerArticle: 2 };
+  let id: string;
+
+  beforeEach(async () => {
+    articles = [{ id: "W1", title: "One", match: 0.7, authors: ["First", "Second"] }];
+    id = await createSubmission(ANA, { ...draft, authorIds: ["Author"] });
+    embedded = [];
+  });
+
+  test("replaces the shortlist and the options, from the current corpus", async () => {
+    articles.push({ id: "W2", title: "Closer", match: 0.9, authors: ["New"] });
+
+    const run = await runSubmission(ANA, id, options);
+
+    expect(run!.options).toEqual(options);
+    expect(names(run!.reviewers)).toEqual(["New", "First", "Second"]);
+    expect(await openSubmission(ANA, id)).toEqual(run);
+  });
+
+  test("still leaves out the submission authors", async () => {
+    articles.push({ id: "W2", title: "Theirs", match: 0.9, authors: ["Author"] });
+
+    expect(names((await runSubmission(ANA, id, options))!.reviewers)).toEqual(["First", "Second"]);
+  });
+
+  test("reuses the saved embedding", async () => {
+    await runSubmission(ANA, id, options);
+
+    expect(embedded).toEqual([]);
+  });
+
+  test("embeds the submission again when the model has changed", async () => {
+    embeddings.model = "model-b";
+    articles = [{ id: "W1", title: "One", match: 0.7, model: "model-b", authors: ["Reembedded"] }];
+
+    expect(names((await runSubmission(ANA, id, options))!.reviewers)).toEqual(["Reembedded"]);
+    await runSubmission(ANA, id, options);
+    expect(embedded).toHaveLength(1);
+  });
+
+  test("keeps the previous shortlist when it fails", async () => {
+    const before = await openSubmission(ANA, id);
+    embeddings.model = "model-b";
+    embeddingFails = true;
+
+    await expect(runSubmission(ANA, id, options)).rejects.toThrow("embedding");
+    expect(await openSubmission(ANA, id)).toEqual(before);
+  });
+
+  test("does nothing to someone else's submission", async () => {
+    const before = await openSubmission(ANA, id);
+
+    expect(await runSubmission(RUI, id, options)).toBeUndefined();
+    expect(await openSubmission(ANA, id)).toEqual(before);
   });
 });

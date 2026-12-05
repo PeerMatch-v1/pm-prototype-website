@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Reviewers" };
 export default function SubmissionPage() {
   return (
     <div className="pm ar-page su-page">
-      <AppNav />
+      <AppNav current="/submissions" />
       <main>
         <Suspense>
           <SubmissionScreen />

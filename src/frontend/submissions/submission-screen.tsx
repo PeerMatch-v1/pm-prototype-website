@@ -7,6 +7,7 @@ import { useApi } from "@/frontend/use-api";
 import { LoadFailed } from "@/frontend/articles/load-failed";
 import { MatchBadge, PoorMatches } from "./match";
 import { placeOf } from "./reviewers";
+import { RunAgain } from "./run-again";
 
 export function SubmissionScreen() {
   const { id } = useParams<{ id: string }>();
@@ -18,7 +19,7 @@ export function SubmissionScreen() {
 }
 
 function Submission({ id }: { id: string }) {
-  const { result, retry } = useApi(`/api/v1/submissions/${id}`, submissionResponse);
+  const { result, retry, replace } = useApi(`/api/v1/submissions/${id}`, submissionResponse);
 
   if (result.status === "loading") {
     return (
@@ -27,15 +28,19 @@ function Submission({ id }: { id: string }) {
       </p>
     );
   }
-  if (result.status === "loaded") return <Shortlist submission={result.body} />;
+  if (result.status === "loaded") return <Shortlist submission={result.body} onRun={replace} />;
   if (result.code === "not_found") return <p className="ar-none">You have no such submission.</p>;
   return <LoadFailed what="The submission" retry={retry} />;
 }
 
-function Shortlist({ submission: { title, reviewers } }: { submission: SubmissionResponse }) {
+type ShortlistProps = { submission: SubmissionResponse; onRun: (submission: SubmissionResponse) => void };
+
+function Shortlist({ submission, onRun }: ShortlistProps) {
+  const { title, reviewers } = submission;
   return (
     <section className="ar-list su-reviewers">
       <h1 className="pm-h3">{title}</h1>
+      <RunAgain submission={submission} onRun={onRun} />
       {reviewers.length === 0 ? (
         <p className="ar-none">Nobody could be shortlisted for this submission.</p>
       ) : (

@@ -44,5 +44,8 @@ export function useApi<Body>(path: string, schema: z.ZodType<Body>) {
     setAttempt(attempt + 1);
   }
 
-  return { result, retry };
+  /** Shows a newer answer, such as the one to a change. */
+  const replace = (body: Body) => setResult({ status: "loaded", body });
+
+  return { result, retry, replace };
 }

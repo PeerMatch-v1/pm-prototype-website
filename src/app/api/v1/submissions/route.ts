@@ -1,8 +1,17 @@
 import { z } from "zod";
-import { createSubmission, EmbeddingFailed } from "@/backend/recommendations";
-import { newSubmission, type NewSubmissionResponse } from "@/contract/submissions";
+import { createSubmission, listSubmissions } from "@/backend/recommendations";
+import { newSubmission, type NewSubmissionResponse, type SubmissionsResponse } from "@/contract/submissions";
 import { refuse } from "../refuse";
 import { notSignedIn, signedInUser } from "../signed-in-user";
+import { embeddingFailed } from "./refusals";
+
+export async function GET() {
+  const userId = await signedInUser();
+  if (!userId) return notSignedIn();
+
+  const body: SubmissionsResponse = { submissions: await listSubmissions(userId) };
+  return Response.json(body);
+}
 
 export async function POST(request: Request) {
   const userId = await signedInUser();
@@ -15,8 +24,6 @@ export async function POST(request: Request) {
     const body: NewSubmissionResponse = { id: await createSubmission(userId, submission.data) };
     return Response.json(body, { status: 201 });
   } catch (error) {
-    if (!(error instanceof EmbeddingFailed)) throw error;
-    console.error(error);
-    return refuse("embedding_failed", "The submission couldn't be compared with the articles.");
+    return embeddingFailed(error);
   }
 }

@@ -7,7 +7,8 @@ export const REVIEWERS_PER_ARTICLE = [1, 2, 3, 4, 5];
 
 const oneOf = (choices: number[]) => z.int().refine((value) => choices.includes(value), `Choose ${choices.join(", ")}`);
 
-const options = z.object({
+/** What POST /api/v1/submissions/[id]/run takes. It answers like GET /api/v1/submissions/[id]. */
+export const options = z.object({
   articles: oneOf(ARTICLE_COUNTS),
   reviewersPerArticle: oneOf(REVIEWERS_PER_ARTICLE),
 });
@@ -38,6 +39,15 @@ export const newSubmissionResponse = z.object({ id: z.string() });
 
 export type NewSubmission = z.infer<typeof newSubmission>;
 export type NewSubmissionResponse = z.infer<typeof newSubmissionResponse>;
+
+// GET /api/v1/submissions
+
+export const submissionsResponse = z.object({
+  /** The user's submissions, newest first. */
+  submissions: z.array(z.object({ id: z.string(), title: z.string(), createdAt: z.iso.datetime() })),
+});
+
+export type SubmissionsResponse = z.infer<typeof submissionsResponse>;
 
 // GET /api/v1/submissions/[id]
 
