@@ -1,4 +1,4 @@
-// The parts of the system and the tour through them, from docs/architecture.md.
+// The parts of the system and the views of them, from docs/architecture.md.
 
 export const PARTS = {
   browser: {
@@ -110,27 +110,20 @@ export const LINKS: Link[] = [
   { id: "kernel-openrouter", from: "kernel", to: "openrouter", side: "right", label: "LangChain" },
 ];
 
-export type Stop = {
+export type View = {
   id: string;
-  chapter: string;
   title: string;
   text: string;
-  /** The parts this stop lights up and zooms to. */
+  /** The parts this view lights up and zooms to. */
   parts: readonly PartId[];
-  /** The links that carry something at this stop. */
+  /** The links that carry something in this view. */
   links: readonly string[];
-  /** The answer travels back to the browser. */
-  back?: boolean;
 };
 
-const BIG_PICTURE = "The big picture";
-const JOURNEY = "Follow a submission";
-
-/** The tour: first the system, then one submission's way through it. */
-export const TOUR: Stop[] = [
+/** The big picture, one layer at a time. How a shortlist is made has its own section, in pipeline.ts. */
+export const VIEWS: View[] = [
   {
     id: "overview",
-    chapter: BIG_PICTURE,
     title: "One app, two halves",
     text: "PeerMatch is a single Next.js app with its own database. Inside, a frontend and a backend only talk over HTTP, so the backend could serve another frontend tomorrow.",
     parts: PART_IDS,
@@ -138,7 +131,6 @@ export const TOUR: Stop[] = [
   },
   {
     id: "frontend",
-    chapter: BIG_PICTURE,
     title: "The frontend asks, the endpoints answer",
     text: "Pages in the browser call /api/v1. Both sides agree on every request and response through one shared contract written in Zod.",
     parts: ["browser", "contract", "api"],
@@ -146,7 +138,6 @@ export const TOUR: Stop[] = [
   },
   {
     id: "domains",
-    chapter: BIG_PICTURE,
     title: "The backend is split by domain",
     text: "Recommendations, corpus and the assistant each own their tables and expose one entry point. They call each other, never each other's tables.",
     parts: ["api", "recommendations", "corpus", "assistant"],
@@ -154,59 +145,9 @@ export const TOUR: Stop[] = [
   },
   {
     id: "outside",
-    chapter: BIG_PICTURE,
     title: "A kernel reaches the outside world",
     text: "One shared kernel holds the database connection, sign-in and the AI clients. Neon stores the data and the users, OpenRouter runs the models.",
     parts: ["kernel", "neon", "auth", "openrouter"],
     links: ["recommendations-kernel", "corpus-kernel", "assistant-kernel", "kernel-neon", "kernel-auth", "kernel-openrouter"],
-  },
-  {
-    id: "submit",
-    chapter: JOURNEY,
-    title: "You submit an article",
-    text: "Title, abstract, keywords and authors go to /api/v1/submissions. Zod checks the request before anything else runs.",
-    parts: ["browser", "contract", "api"],
-    links: ["browser-api", "contract-api"],
-  },
-  {
-    id: "embed",
-    chapter: JOURNEY,
-    title: "It becomes a vector",
-    text: "An embedding model on OpenRouter turns the text into a list of numbers that captures what the article is about.",
-    parts: ["api", "recommendations", "kernel", "openrouter"],
-    links: ["api-recommendations", "recommendations-kernel", "kernel-openrouter"],
-  },
-  {
-    id: "search",
-    chapter: JOURNEY,
-    title: "Close articles are found",
-    text: "Postgres compares that vector with every article in the corpus and returns the closest ones first.",
-    parts: ["recommendations", "corpus", "kernel", "neon"],
-    links: ["recommendations-corpus", "corpus-kernel", "kernel-neon"],
-  },
-  {
-    id: "score",
-    chapter: JOURNEY,
-    title: "Their authors are scored",
-    text: "Authors of the closest articles become candidates, weighted by author position, education and publications.",
-    parts: ["recommendations"],
-    links: [],
-  },
-  {
-    id: "filter",
-    chapter: JOURNEY,
-    title: "Conflicts are left out",
-    text: "The submission's own authors and anyone who wrote a paper with them are removed.",
-    parts: ["recommendations", "corpus"],
-    links: ["recommendations-corpus"],
-  },
-  {
-    id: "shortlist",
-    chapter: JOURNEY,
-    title: "You read a ranked shortlist",
-    text: "Reviewers come back ranked by match, on a map, each with the article that put them there.",
-    parts: ["browser", "api", "recommendations"],
-    links: ["browser-api", "api-recommendations"],
-    back: true,
   },
 ];

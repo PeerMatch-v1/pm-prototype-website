@@ -15,12 +15,12 @@ import {
   type Node,
   type NodeProps,
 } from "@xyflow/react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { LINKS, PARTS, PART_IDS, PLACES, TOUR, type PartId, type Stop } from "./architecture";
+import { useEffect, useMemo, useState } from "react";
+import { LINKS, PARTS, PART_IDS, PLACES, VIEWS, type PartId, type View } from "./architecture";
 
 type PartData = { part: PartId; lit: boolean; dim: boolean };
 type PartNode = Node<PartData, "part">;
-type FlowData = { active: boolean; back?: boolean; dashed?: boolean; label?: string };
+type FlowData = { active: boolean; dashed?: boolean; label?: string };
 type FlowEdge = Edge<FlowData, "flow">;
 
 // The handle each side of a link leaves from and arrives at.
@@ -63,7 +63,7 @@ function Flow({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPo
             dur="1.6s"
             repeatCount="indefinite"
             path={path}
-            keyPoints={data.back ? "1;0" : "0;1"}
+            keyPoints="0;1"
             keyTimes="0;1"
             calcMode="linear"
           />
@@ -81,10 +81,10 @@ function Flow({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPo
 const nodeTypes = { part: PartCard };
 const edgeTypes = { flow: Flow };
 
-function Diagram({ stop }: { stop: Stop }) {
+function Diagram({ view }: { view: View }) {
   const { fitView } = useReactFlow();
   const [picked, setPicked] = useState<PartId | null>(null);
-  const everything = stop.parts.length === PART_IDS.length;
+  const everything = view.parts.length === PART_IDS.length;
 
   const nodes = useMemo<PartNode[]>(
     () =>
@@ -94,9 +94,9 @@ function Diagram({ stop }: { stop: Stop }) {
         position: PLACES[part],
         ariaLabel: `${PARTS[part].title}: ${PARTS[part].where}`,
         selected: picked === part,
-        data: { part, lit: !everything && stop.parts.includes(part), dim: !stop.parts.includes(part) },
+        data: { part, lit: !everything && view.parts.includes(part), dim: !view.parts.includes(part) },
       })),
-    [stop, everything, picked],
+    [view, everything, picked],
   );
   const edges = useMemo<FlowEdge[]>(
     () =>
@@ -109,16 +109,16 @@ function Diagram({ stop }: { stop: Stop }) {
         type: "flow",
         focusable: false,
         selectable: false,
-        data: { active: stop.links.includes(id), back: stop.back, label, dashed },
+        data: { active: view.links.includes(id), label, dashed },
       })),
-    [stop],
+    [view],
   );
 
-  // Zoom to the stop's parts once React Flow knows their sizes.
+  // Zoom to the view's parts once React Flow knows their sizes.
   const measured = useNodesInitialized();
   useEffect(() => {
-    if (measured) fitView({ nodes: stop.parts.map((id) => ({ id })), duration: 800, padding: 0.3, maxZoom: 1.2 });
-  }, [stop, measured, fitView]);
+    if (measured) fitView({ nodes: view.parts.map((id) => ({ id })), duration: 800, padding: 0.3, maxZoom: 1.2 });
+  }, [view, measured, fitView]);
 
   return (
     <ReactFlow
@@ -127,6 +127,7 @@ function Diagram({ stop }: { stop: Stop }) {
       nodeTypes={nodeTypes}
       edgeTypes={edgeTypes}
       fitView
+      minZoom={0.2}
       nodesDraggable={false}
       nodesConnectable={false}
       zoomOnScroll={false}
@@ -139,11 +140,11 @@ function Diagram({ stop }: { stop: Stop }) {
       }}
       aria-label="Architecture diagram. Select a part to read what it does."
     >
-      <Panel position="top-left" className="hw-tour__chapter">
-        {stop.chapter}
+      <Panel position="top-left" className="hw-map__chapter">
+        {view.title}
       </Panel>
       {picked && (
-        <Panel position="bottom-left" className="hw-tour__detail" aria-live="polite">
+        <Panel position="bottom-left" className="hw-map__detail" aria-live="polite">
           <small>{PARTS[picked].where}</small>
           <b>{PARTS[picked].title}</b>
           <p>{PARTS[picked].text}</p>
@@ -154,40 +155,31 @@ function Diagram({ stop }: { stop: Stop }) {
   );
 }
 
-/** The architecture diagram stays on screen while the story scrolls beside it. */
-export function Tour() {
+/** The architecture diagram, with one view per layer of the system. */
+export function ArchitectureMap() {
   const [current, setCurrent] = useState(0);
-  const list = useRef<HTMLOListElement>(null);
-
-  useEffect(() => {
-    const items = [...(list.current?.children ?? [])];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) setCurrent(items.indexOf(entry.target));
-      },
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    items.forEach((item) => observer.observe(item));
-    return () => observer.disconnect();
-  }, []);
 
   return (
-    <section className="hw-tour" aria-label="Tour of the architecture">
-      <div className="hw-tour__stage">
+    <div className="hw-map">
+      <div className="hw-map__stage">
         <ReactFlowProvider>
-          <Diagram stop={TOUR[current]} />
+          <Diagram view={VIEWS[current]} />
         </ReactFlowProvider>
-        <p className="hw-tour__hint">Select any part to read what it does.</p>
+        <p className="hw-map__hint">Select any part to read what it does.</p>
       </div>
-      <ol ref={list} className="hw-tour__steps">
-        {TOUR.map((stop, index) => (
-          <li key={stop.id} className={index === current ? "is-current" : undefined}>
-            {(index === 0 || TOUR[index - 1].chapter !== stop.chapter) && <p className="hw-kicker">{stop.chapter}</p>}
-            <h3>{stop.title}</h3>
-            <p>{stop.text}</p>
+      <ol className="hw-map__views" aria-label="Views of the architecture">
+        {VIEWS.map((view, index) => (
+          <li key={view.id}>
+            <button type="button" aria-pressed={index === current} onClick={() => setCurrent(index)}>
+              <span className="hw-map__number">{index + 1}</span>
+              <span>
+                <b>{view.title}</b>
+                <small>{view.text}</small>
+              </span>
+            </button>
           </li>
         ))}
       </ol>
-    </section>
+    </div>
   );
 }
