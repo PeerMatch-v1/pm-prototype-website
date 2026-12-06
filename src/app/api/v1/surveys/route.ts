@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { connection } from "next/server";
 import { listSurveys, startSurvey } from "@/backend/assistant";
 import { newSurvey, type SurveysResponse } from "@/contract/surveys";
 import { refuse } from "../refuse";
@@ -6,6 +7,8 @@ import { notSignedIn, signedInUser } from "../signed-in-user";
 import { answer } from "./answer";
 
 export async function GET() {
+  // The answer is the user's own, and changes with every message.
+  await connection();
   const userId = await signedInUser();
   if (!userId) return notSignedIn();
 

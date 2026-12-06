@@ -28,7 +28,7 @@ let saved: ReturnType<typeof memoryRepository>;
 const model: Model = {
   name: "chat-model-a",
   async *stream(input) {
-    modelCalls.push(structuredClone({ system: input.system, messages: input.messages, tools: [] }));
+    modelCalls.push(structuredClone({ ...input, tools: [] }));
     for (const step of script) {
       if ("fail" in step) {
         yield { type: "failure", error: new Error("The model is down") };
@@ -235,6 +235,7 @@ describe("asking a first question", () => {
 
     expect(modelCalls[0].system).toMatch(/only .*corpus/i);
     expect(modelCalls[0].messages).toEqual([{ role: "user", content: "what is there on thermodynamics?" }]);
+    expect(modelCalls[0].mustCallTool).toBe(true);
   });
 });
 
@@ -257,6 +258,17 @@ describe("citations", () => {
     expect(toolResults).toEqual([expect.stringMatching(/no article .*close/i)]);
   });
 
+  test("can list several keys in one pair of brackets", async () => {
+    script = [{ search: "thermodynamics" }, { text: "Both do [W2, W1; W9]." }];
+
+    const events = await start("thermodynamics?");
+
+    expect(events).toContainEqual({
+      type: "citations",
+      articles: [expect.objectContaining({ key: "W2" }), expect.objectContaining({ key: "W1" })],
+    });
+  });
+
   test("are only from what was found close", async () => {
     script = [{ search: "thermodynamics" }, { text: "[W1] [W2] [W3]" }];
 
@@ -270,6 +282,15 @@ describe("citations", () => {
 });
 
 describe("failures", () => {
+  test("of a search without a query are told to the model, which goes on", async () => {
+    script = [{ search: "  " }, { text: "I need a subject." }];
+
+    const events = await start("hm?");
+
+    expect(toolResults).toEqual([expect.stringMatching(/needs a search query/i)]);
+    expect(events).toContainEqual({ type: "done", surveyId: "S1" });
+  });
+
   test("of the model end the answer with model_failed, and save nothing", async () => {
     script = [{ search: "thermodynamics" }, { fail: true }];
 

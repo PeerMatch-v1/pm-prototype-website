@@ -6,7 +6,7 @@ import { createLangChainModel } from "./langchain-model";
 import { assistantRepository as repository } from "./repository";
 import { createSurveys } from "./surveys";
 
-export type { CitedArticle, SurveyEvent, SurveySettings } from "./surveys";
+export type { Asked, CitedArticle, SurveyEvent, SurveySettings } from "./surveys";
 
 const model = createLangChainModel(chatModel, env.OPENROUTER_CHAT_MODEL);
 

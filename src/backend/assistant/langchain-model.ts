@@ -14,19 +14,22 @@ const MOST_TOOL_ROUNDS = 3;
 
 /** The kernel's chat model, behind the assistant's model interface. */
 export function createLangChainModel(chatModel: typeof kernelChatModel, name: string): Model {
-  async function* stream({ system, messages, tools }: ModelInput): AsyncGenerator<ModelEvent> {
+  async function* stream({ system, messages, tools, mustCallTool = false }: ModelInput): AsyncGenerator<ModelEvent> {
     const history: BaseMessage[] = [
       new SystemMessage(system),
       ...messages.map(({ role, content }) => (role === "user" ? new HumanMessage(content) : new AIMessage(content))),
     ];
-    const withTools = chatModel.bindTools(
-      tools.map(({ name, description, parameters }) => ({ name, description, schema: parameters })),
-    );
+    const specs = tools.map(({ name, description, parameters }) => ({ name, description, schema: parameters }));
+    const withTools = chatModel.bindTools(specs);
+    const callingTool = chatModel.bindTools(specs, { tool_choice: "required" });
+    // The history can hold tool calls, so the tools stay declared when the model must answer.
+    const answering = chatModel.bindTools(specs, { tool_choice: "none" });
 
     try {
       for (let round = 0; round <= MOST_TOOL_ROUNDS; round++) {
         // The last round has no tools, so the model has to answer.
-        const runnable = round < MOST_TOOL_ROUNDS ? withTools : chatModel;
+        const runnable =
+          round === MOST_TOOL_ROUNDS ? answering : round === 0 && mustCallTool ? callingTool : withTools;
         let reply: AIMessageChunk | undefined;
         for await (const chunk of await runnable.stream(history)) {
           if (chunk.text) yield { type: "text", delta: chunk.text };

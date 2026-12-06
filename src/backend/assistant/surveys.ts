@@ -41,6 +41,10 @@ class SearchFailed extends Error {
 /** The last part of an OpenAlex id, such as W2034. The model cites articles with it. */
 const keyOf = (id: string) => id.slice(id.lastIndexOf("/") + 1);
 
+/** The keys an answer cites, in order: `[W1]`, and lists such as `[W1, W2]`. */
+const citedKeys = (content: string) =>
+  [...content.matchAll(/\[([^\][]+)\]/g)].flatMap(([, inside]) => inside.split(/[\s,;]+/).filter(Boolean));
+
 const searchArguments = z.object({
   query: z.string().trim().min(1).describe("A complete search query, in English, for the articles to find"),
 });
@@ -79,7 +83,11 @@ export function createSurveys({ repository, corpus, embeddings, model, describeM
       description: "Finds the articles of the corpus closest to a search query, within the user's settings.",
       parameters: searchArguments,
       async run(args) {
-        const { query } = searchArguments.parse(args);
+        const parsed = searchArguments.safeParse(args);
+        if (!parsed.success) return "The search needs a search query: a few words that describe the articles to find.";
+        const { query } = parsed.data;
+        // The answer cites only what the last search found, which is the query shown with it.
+        found.clear();
         let embedding: number[];
         try {
           embedding = embeddingOutput.parse(await embeddings.embedQuery(query));
@@ -87,11 +95,13 @@ export function createSurveys({ repository, corpus, embeddings, model, describeM
           throw new SearchFailed(error);
         }
         const ranked = await corpus.searchArticles(embedding, embeddings.model, settings);
-        const close = ranked.filter(({ match }) => describeMatch(match).percentage >= CLOSE_FROM);
+        const close = ranked
+          .map(({ match, ...article }) => ({ ...article, match: describeMatch(match) }))
+          .filter(({ match }) => match.percentage >= CLOSE_FROM);
         if (close.length === 0) return `No article in the corpus is close to "${query}".`;
 
-        const lines = close.map(({ match, abstract, ...article }) => {
-          const cited = { ...article, key: keyOf(article.id), match: describeMatch(match) };
+        const lines = close.map(({ abstract, ...article }) => {
+          const cited = { ...article, key: keyOf(article.id) };
           found.set(cited.key, cited);
           return [
             `[${cited.key}] ${article.title} (${article.publicationYear})`,
@@ -117,7 +127,12 @@ export function createSurveys({ repository, corpus, embeddings, model, describeM
 
     let content = "";
     let searchQuery: string | null = null;
-    for await (const event of model.stream({ system, messages: [...earlier, { role: "user", content: question }], tools: [tool] })) {
+    for await (const event of model.stream({
+      system,
+      messages: [...earlier, { role: "user", content: question }],
+      tools: [tool],
+      mustCallTool: true,
+    })) {
       if (event.type === "tool_call") {
         const args = searchArguments.safeParse(event.args);
         if (args.success) {
@@ -134,7 +149,7 @@ export function createSurveys({ repository, corpus, embeddings, model, describeM
       }
     }
 
-    const keys = [...new Set([...content.matchAll(/\[([^\][\s]+)\]/g)].map(([, key]) => key))];
+    const keys = [...new Set(citedKeys(content))];
     const cited = keys.flatMap((key) => found.get(key) ?? []);
     const citations: Citation[] = cited.map(({ id, match }) => ({ articleId: id, match: match.percentage / 100 }));
     const target = survey.isNew ? { id: survey.id, title: survey.title, settings: survey.settings } : { id: survey.id };

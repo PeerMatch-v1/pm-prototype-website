@@ -1,8 +1,6 @@
-import type { SurveyEvent as Event } from "@/backend/assistant";
+import type { Asked } from "@/backend/assistant";
 import type { SurveyEvent } from "@/contract/surveys";
 import { refuse } from "../refuse";
-
-type Asked = { refused: "not_found" | "daily_limit_reached" } | { events: AsyncIterable<Event> };
 
 export const noSuchSurvey = () => refuse("not_found", "There is no such survey.");
 

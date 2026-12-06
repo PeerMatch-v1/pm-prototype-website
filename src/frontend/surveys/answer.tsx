@@ -3,18 +3,24 @@ import { Fragment } from "react";
 import type { CitedArticle } from "@/contract/surveys";
 import { MatchBadge } from "@/frontend/submissions/match";
 
-/** The answer's text, with each citation as the number of its card. */
+/** The answer's text, with each citation, such as [W1] or [W1, W2], as the numbers of its cards. */
 export function AnswerText({ content, citations }: { content: string; citations: CitedArticle[] }) {
-  const parts = content.split(/(\[[^\][\s]+\])/g);
+  const parts = content.split(/(\[[^\][]+\])/g);
   return (
     <p className="sv-answer__text">
       {parts.map((part, index) => {
-        const place = citations.findIndex(({ key }) => `[${key}]` === part);
-        if (place < 0) return <Fragment key={index}>{part}</Fragment>;
+        const keys = part.startsWith("[") ? part.slice(1, -1).split(/[\s,;]+/).filter(Boolean) : [];
+        const cited = keys.flatMap((key) => citations.find((article) => article.key === key) ?? []);
+        // Brackets that cite nothing the search found stay as they are.
+        if (cited.length === 0) return <Fragment key={index}>{part}</Fragment>;
         return (
-          <a key={index} className="sv-cite" href={`#${anchorOf(citations[place])}`} title={citations[place].title}>
-            {place + 1}
-          </a>
+          <Fragment key={index}>
+            {cited.map((article) => (
+              <a key={article.key} className="sv-cite" href={`#${anchorOf(article)}`} title={article.title}>
+                {citations.indexOf(article) + 1}
+              </a>
+            ))}
+          </Fragment>
         );
       })}
     </p>

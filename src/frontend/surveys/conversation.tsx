@@ -15,7 +15,7 @@ import { SettingsPanel } from "./settings-panel";
 import { streamAnswer } from "./stream-answer";
 
 type Pending = { question: string; query: string | null; text: string; citations: CitedArticle[] };
-type Problem = { question: string; code?: ErrorCode };
+type Problem = { question: string; code?: ErrorCode | "settings_not_saved" };
 
 type Props = {
   /** Null for a survey that isn't started yet. */
@@ -42,19 +42,24 @@ export function Conversation({ survey, fields, limit, onAnswered, onLimitReached
   const end = useRef<HTMLDivElement>(null);
   const saved = useRef(survey?.settings);
 
-  // The settings of a saved survey are saved as they change.
+  /** Saves the settings of a saved survey when they changed. False when that failed. */
+  async function saveSettings() {
+    if (!survey || JSON.stringify(settings) === JSON.stringify(saved.current)) return true;
+    const response = await fetch(`/api/v1/surveys/${survey.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(settings),
+    }).catch(() => undefined);
+    if (response?.ok) saved.current = settings;
+    return response?.ok ?? false;
+  }
+
+  // The settings are saved as they change, and again before a question, so it searches with them.
   useEffect(() => {
-    if (!survey || !canSave(settings) || JSON.stringify(settings) === JSON.stringify(saved.current)) return;
-    const timer = setTimeout(async () => {
-      const response = await fetch(`/api/v1/surveys/${survey.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(settings),
-      }).catch(() => undefined);
-      if (response?.ok) saved.current = settings;
-    }, SAVE_SETTINGS_AFTER);
+    if (!survey || !canSave(settings)) return;
+    const timer = setTimeout(saveSettings, SAVE_SETTINGS_AFTER);
     return () => clearTimeout(timer);
-  }, [survey, settings]);
+  });
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
@@ -72,6 +77,12 @@ export function Conversation({ survey, fields, limit, onAnswered, onLimitReached
     let failed: ErrorCode | undefined;
     setPending(answer);
 
+    if (!(await saveSettings())) {
+      setPending(null);
+      setDraft(question);
+      setProblem({ question, code: "settings_not_saved" });
+      return;
+    }
     const ending = await streamAnswer(
       survey ? `/api/v1/surveys/${survey.id}/messages` : "/api/v1/surveys",
       survey ? { question } : { question, settings },
@@ -226,8 +237,17 @@ function ProblemNote({ problem, onRetry, limitReached }: { problem: Problem; onR
       </p>
     );
   }
+  if (problem.code === "not_found") {
+    return (
+      <p className="pm-note pm-note--warn" role="alert">
+        This survey no longer exists. Start a new one.
+      </p>
+    );
+  }
   const what =
-    problem.code === "embedding_failed"
+    problem.code === "settings_not_saved"
+      ? "The settings couldn't be saved, so the question wasn't sent."
+      : problem.code === "embedding_failed"
       ? "The search of the corpus failed."
       : problem.code === "invalid_request"
         ? "The question couldn't be sent."

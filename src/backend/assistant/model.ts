@@ -18,7 +18,13 @@ export type ModelEvent =
   | { type: "done" }
   | { type: "failure"; error: unknown };
 
-export type ModelInput = { system: string; messages: ModelMessage[]; tools: Tool[] };
+export type ModelInput = {
+  system: string;
+  messages: ModelMessage[];
+  tools: Tool[];
+  /** The model has to call a tool before it answers. */
+  mustCallTool?: boolean;
+};
 
 /**
  * A chat model that answers a conversation, calling its tools as it needs. The stream ends
