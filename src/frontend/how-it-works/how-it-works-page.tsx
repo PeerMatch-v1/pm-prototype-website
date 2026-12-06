@@ -1,10 +1,28 @@
 import { siGithub } from "simple-icons";
+import { ArchitectureMap } from "./architecture-map";
 import { DecisionsSection } from "./decisions-section";
 import { fileUrl, REPOSITORY } from "./github";
 import "./how-it-works.css";
+import { PipelineSection } from "./pipeline-section";
 import { StackSection } from "./stack-section";
 import { StoryPlayer } from "./story-player";
-import { Tour } from "./tour";
+
+function BigPictureSection() {
+  return (
+    <section className="hw-section" id="architecture" aria-labelledby="hw-architecture-title">
+      <div className="hw-section__head">
+        <div>
+          <p className="hw-kicker">The big picture</p>
+          <h2 id="hw-architecture-title">One app, split into parts that only talk through interfaces</h2>
+        </div>
+        <a className="pm-btn pm-btn--second" href={fileUrl("docs/architecture.md")}>
+          Read the architecture ↗
+        </a>
+      </div>
+      <ArchitectureMap />
+    </section>
+  );
+}
 
 function BuildSection() {
   return (
@@ -37,7 +55,7 @@ export function HowItWorksPage() {
         <h1>
           From a manuscript to a <mark>ranked shortlist</mark>, and the system in between
         </h1>
-        <p>Scroll to take the tour. The diagram follows you.</p>
+        <p>First the system as a whole, then how it picks reviewers, then the tools and the way we build it.</p>
         <a className="pm-btn pm-btn--hard hw-hero__github" href={REPOSITORY}>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path d={siGithub.path} fill="currentColor" />
@@ -45,7 +63,8 @@ export function HowItWorksPage() {
           See the code on GitHub
         </a>
       </header>
-      <Tour />
+      <BigPictureSection />
+      <PipelineSection />
       <StackSection />
       <DecisionsSection />
       <BuildSection />
