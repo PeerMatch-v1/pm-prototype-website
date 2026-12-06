@@ -2,9 +2,9 @@
 feature: landing-page
 status: active
 created: 2026-12-03
-updated: 2026-12-03
-spec: "#1"
-milestone: "Project foundations"
+updated: 2026-12-06
+spec: "#38"
+milestone: "Survey"
 ---
 
 # Landing page
@@ -17,6 +17,7 @@ The public page at `/`. It explains what PeerMatch is for and leads visitors to 
 flowchart LR
   L["Landing page /"] -->|Browse articles| A["Articles /articles"]
   L -->|Sign in| S["Sign-in /sign-in"]
+  L -->|Surveys| Q["Surveys /surveys"]
   L -->|menu links| P[Sections of the page]
 ```
 
