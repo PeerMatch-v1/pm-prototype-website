@@ -11,6 +11,7 @@ const COLUMNS = [
       { label: "Browse articles", href: "/articles" },
       { label: "Your submissions", href: "/submissions" },
       { label: "New submission", href: "/submissions/new" },
+      { label: "Ask the corpus", href: "/surveys" },
       { label: "Sign in", href: "/sign-in" },
     ],
   },

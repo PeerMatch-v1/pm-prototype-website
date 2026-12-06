@@ -6,6 +6,9 @@ const errorCode = z.enum([
   /** It doesn't exist, or belongs to someone else. */
   "not_found",
   "embedding_failed",
+  /** The user sent every message they can today, in UTC. */
+  "daily_limit_reached",
+  "model_failed",
 ]);
 
 /** What every endpoint returns when it refuses a request. */
