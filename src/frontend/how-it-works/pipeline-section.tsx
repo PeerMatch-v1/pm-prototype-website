@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { fileUrl } from "./github";
 import { PipelineDiagram, STAGE_MS } from "./pipeline-diagram";
 import { MODELS, SAMPLE_VECTOR, STAGES, type Sample } from "./pipeline";
 
@@ -134,9 +133,9 @@ export function PipelineSection() {
           <p className="hw-tool__why">
             <b>Why</b> {stage.why}
           </p>
-          <a href={fileUrl(stage.file)}>
-            <code>{stage.file}</code> ↗
-          </a>
+          <p className="hw-pipe__file">
+            <code>{stage.file}</code>
+          </p>
           <div className="hw-pipe__nav">
             <button type="button" aria-label="Previous stage" disabled={current === 0} onClick={() => pick(current - 1)}>
               ←

@@ -51,8 +51,6 @@
 .hw-map__detail p { margin: 6px 0 8px; font-size: 14px; }
 .hw-page code { font-size: 12px; padding: 2px 6px; border-radius: 4px; background: var(--pm-gray); }
 
-.hw-hero__github { margin-top: 22px; color: var(--pm-heading) !important; background: #fff !important; }
-.hw-hero__github:hover { text-decoration: none !important; }
 
 .hw-section { max-width: 1180px; width: 100%; margin: 0 auto; }
 .hw-section__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 28px; }
@@ -199,7 +197,7 @@
 .hw-pipe__story { display: grid; gap: 12px; align-content: start; }
 .hw-pipe__story h3 { font-size: 26px; line-height: 1.2; }
 .hw-pipe__story p { font-size: 16px; line-height: 1.55; }
-.hw-pipe__story a { color: var(--pm-blue); font-weight: 600; font-size: 14px; }
+.hw-pipe__story .hw-pipe__file { font-size: 14px; }
 .hw-pipe__ai { margin-left: 10px; padding: 2px 8px; border-radius: 999px; background: #F1EEFB; color: #4B3FA8; letter-spacing: .04em; }
 .hw-pipe__nav { display: flex; gap: 8px; margin-top: 6px; }
 .hw-pipe__nav button { width: 38px; height: 38px; border: 2px solid #14213A; border-radius: 10px; background: #fff; font-weight: 700; }
@@ -253,7 +251,6 @@
 .hw-band h2 { color: #fff; font-size: clamp(28px, 3vw, 40px); line-height: 1.15; margin: 6px 0 14px; }
 .hw-band__intro p { color: rgba(255, 255, 255, .75); font-size: 17px; }
 .hw-band a { color: var(--pm-sky); font-weight: 600; }
-.hw-band__link { display: inline-block; margin-top: 18px; }
 .hw-adrs { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; counter-reset: adr; }
 .hw-adrs li { position: relative; display: grid; gap: 8px; padding: 22px 24px 22px 28px; border: 1.5px solid rgba(141, 184, 255, .35); border-radius: 16px; background: rgba(20, 40, 80, .7); }
 .hw-adrs li::before { content: ""; position: absolute; left: 0; top: 22px; bottom: 22px; width: 4px; border-radius: 0 4px 4px 0; background: #FFD466; }

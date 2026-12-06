@@ -10,7 +10,7 @@ describe("the decisions on the How it works page", () => {
     expect(ADRS.map((name) => `docs/adr/${name}`).filter((file) => !shown.includes(file))).toEqual([]);
   });
 
-  it("link to files that exist", () => {
+  it("point to files that exist", () => {
     expect(DECISIONS.filter(({ file }) => !existsSync(file))).toEqual([]);
   });
 
