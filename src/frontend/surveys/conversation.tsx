@@ -244,6 +244,14 @@ function ProblemNote({ problem, onRetry, limitReached }: { problem: Problem; onR
       </p>
     );
   }
+  if (problem.code === "provider_quota_exceeded") {
+    return (
+      <p className="pm-note pm-note--warn" role="alert">
+        PeerMatch reached its usage limit for the AI service, so it can&apos;t answer right now. Try again later. Nothing
+        was saved, and it didn&apos;t count against today&apos;s messages.
+      </p>
+    );
+  }
   const what =
     problem.code === "settings_not_saved"
       ? "The settings couldn't be saved, so the question wasn't sent."

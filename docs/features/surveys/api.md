@@ -35,7 +35,7 @@ The schemas are in `src/contract/surveys.ts`. Every endpoint needs sign-in, and 
 {"type":"done","surveyId":"0b7c…"}
 ```
 
-When the answer fails, the stream ends with `{"type":"failed","code":"model_failed"}` or `"embedding_failed"` instead of `citations` and `done`, and nothing is saved.
+When the answer fails, the stream ends with `{"type":"failed","code":"model_failed"}`, `"embedding_failed"`, or `"provider_quota_exceeded"` instead of `citations` and `done`, and nothing is saved. `provider_quota_exceeded` means OpenRouter is out of credits (it answered HTTP 402) for the search or the model.
 
 ## GET /api/v1/daily-limit
 
@@ -51,4 +51,4 @@ When the answer fails, the stream ends with `{"type":"failed","code":"model_fail
 | `invalid_request` | 400 | The body doesn't match the schema |
 | `not_found` | 404 | No such survey for this user |
 | `daily_limit_reached` | 429 | 30 messages sent today; the model isn't called |
-| `model_failed`, `embedding_failed` | in the stream | See above |
+| `model_failed`, `embedding_failed`, `provider_quota_exceeded` | in the stream | See above |
