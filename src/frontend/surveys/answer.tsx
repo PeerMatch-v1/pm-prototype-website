@@ -1,30 +1,39 @@
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { CitedArticle } from "@/contract/surveys";
 import { MatchBadge } from "@/frontend/submissions/match";
+import { splitEmphasis } from "./emphasis";
 
-/** The answer's text, with each citation, such as [W1] or [W1, W2], as the numbers of its cards. */
+/** The answer's text, with its **bold** and *italic*, and each citation, such as [W1] or [W1, W2], as the numbers of its cards. */
 export function AnswerText({ content, citations }: { content: string; citations: CitedArticle[] }) {
-  const parts = content.split(/(\[[^\][]+\])/g);
   return (
     <p className="sv-answer__text">
-      {parts.map((part, index) => {
-        const keys = part.startsWith("[") ? part.slice(1, -1).split(/[\s,;]+/).filter(Boolean) : [];
-        const cited = keys.flatMap((key) => citations.find((article) => article.key === key) ?? []);
-        // Brackets that cite nothing the search found stay as they are.
-        if (cited.length === 0) return <Fragment key={index}>{part}</Fragment>;
-        return (
-          <Fragment key={index}>
-            {cited.map((article) => (
-              <a key={article.key} className="sv-cite" href={`#${anchorOf(article)}`} title={article.title}>
-                {citations.indexOf(article) + 1}
-              </a>
-            ))}
-          </Fragment>
-        );
+      {splitEmphasis(content).map((span, index) => {
+        let node: ReactNode = <Cited text={span.text} citations={citations} />;
+        if (span.em) node = <em>{node}</em>;
+        if (span.strong) node = <strong>{node}</strong>;
+        return <Fragment key={index}>{node}</Fragment>;
       })}
     </p>
   );
+}
+
+function Cited({ text, citations }: { text: string; citations: CitedArticle[] }) {
+  return text.split(/(\[[^\][]+\])/g).map((part, index) => {
+    const keys = part.startsWith("[") ? part.slice(1, -1).split(/[\s,;]+/).filter(Boolean) : [];
+    const cited = keys.flatMap((key) => citations.find((article) => article.key === key) ?? []);
+    // Brackets that cite nothing the search found stay as they are.
+    if (cited.length === 0) return <Fragment key={index}>{part}</Fragment>;
+    return (
+      <Fragment key={index}>
+        {cited.map((article) => (
+          <a key={article.key} className="sv-cite" href={`#${anchorOf(article)}`} title={article.title}>
+            {citations.indexOf(article) + 1}
+          </a>
+        ))}
+      </Fragment>
+    );
+  });
 }
 
 const anchorOf = ({ key }: CitedArticle) => `cited-${key}`;
