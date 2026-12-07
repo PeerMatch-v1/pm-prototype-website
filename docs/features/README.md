@@ -6,8 +6,8 @@ How the code behind them is organized is in [architecture.md](../architecture.md
 |---|---|---|---|
 | [Landing page](./landing-page/README.md) | active | 2026-12-06 | #38 |
 | [Articles](./articles/README.md) | active | 2026-12-04 | #1 |
-| [Reviewer shortlist](./reviewer-shortlist/README.md) | active | 2026-12-05 | none (PR #31) |
-| [Surveys](./surveys/README.md) | active | 2026-12-06 | #38 |
+| [Reviewer shortlist](./reviewer-shortlist/README.md) | active | 2026-12-07 | none (issue #49) |
+| [Surveys](./surveys/README.md) | active | 2026-12-07 | none (issue #49) |
 | [Sign-in](./sign-in/README.md) | active | 2026-12-04 | #14 |
 | [Corpus import](./corpus-import/README.md) | active | 2026-12-03 | #1 |
 | [Pull request checks](./pull-request-checks/README.md) | active | 2026-12-04 | #8 |

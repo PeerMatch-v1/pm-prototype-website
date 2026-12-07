@@ -112,3 +112,7 @@ Takes the options, and answers like `GET /api/v1/submissions/<id>`:
 ```json
 { "error": { "code": "not_found", "message": "There is no such submission." } }
 ```
+
+```json
+{ "error": { "code": "provider_quota_exceeded", "message": "The service reached its usage limit. Try again later." } }
+```

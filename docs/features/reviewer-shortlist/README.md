@@ -2,8 +2,8 @@
 feature: reviewer-shortlist
 status: active
 created: 2026-12-04
-updated: 2026-12-05
-spec: "none (PR #31)"
+updated: 2026-12-07
+spec: "none (issue #49)"
 milestone: "none"
 ---
 
@@ -18,6 +18,7 @@ flowchart TD
   N["New submission: title, abstract, keywords"] -->|find reviewers| S[Compare with every article]
   S -->|failed| T[Message, with the text kept]
   T -->|try again| S
+  S -->|OpenRouter out of credits| Q["Usage limit message: try again later"]
   S -->|done| L[Shortlist and map]
   L -->|pick a reviewer| W["Why this reviewer?"]
   L -->|run again| S
@@ -87,6 +88,7 @@ Everything here is data from the corpus. No text is written by a model.
 - The submission authors, and anyone who shares an article in the corpus with them, are left out. Other conflicts, such as a shared institution, aren't checked.
 - Submission authors can only be picked from the corpus. OpenAlex sometimes splits one person into two authors, so someone can still appear under their other record.
 - Submissions are visible only to the user who made them. Their text is sent to OpenRouter to be compared.
+- When PeerMatch's OpenRouter account is out of credits, the user reads "PeerMatch reached its usage limit for the AI service, so it can't find reviewers right now. Try again later." Nothing is saved or replaced. Any other failure keeps "The search for reviewers failed. Try again."
 - Reopening a submission shows its saved shortlist. Running it again replaces the shortlist, and the old one isn't kept.
 - The reasons come from the current corpus, so they can change after an import even when the shortlist doesn't.
 - The list can be filtered by match, country, or education, one at a time.
