@@ -61,7 +61,7 @@ export function OpenArticle({ article, articles, found, address }: Props) {
           <p className="ar-article__abstract">{article.abstract}</p>
         </>
       )}
-      {article.doi && (
+      {article.doi?.startsWith("https://doi.org/") && (
         <a className="pm-btn" href={article.doi} target="_blank" rel="noreferrer">
           Read the original
         </a>
