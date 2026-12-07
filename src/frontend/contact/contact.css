@@ -1,0 +1,12 @@
+.ct-screen { display: grid; gap: 16px; max-width: 680px; margin: 0 auto; padding: 48px 20px 80px; }
+.ct-lede { color: var(--pm-muted); }
+.ct-form { display: grid; gap: 18px; }
+.ct-form__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.ct-form__context { font-size: var(--pm-14); color: var(--pm-muted); }
+.ct-form .pm-btn { justify-self: start; }
+/* Out of sight and out of reach, but still in the form for bots. */
+.ct-form__trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+@media (max-width: 640px) {
+  .ct-form__pair { grid-template-columns: 1fr; }
+}

@@ -26,7 +26,7 @@ export function RunAgain({ submission, onRun }: Props) {
   return (
     <form className="su-run" onSubmit={run}>
       <OptionFields options={options} onChange={setOptions} />
-      {failure && <Failure code={failure.code} />}
+      {failure && <Failure code={failure.code} submissionId={submission.id} />}
       <button type="submit" className={running ? "pm-btn is-busy" : "pm-btn"} disabled={running}>
         {running ? "Finding reviewers…" : "Run again"}
       </button>

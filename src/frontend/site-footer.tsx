@@ -2,8 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import "./site-footer.css";
 
-const EMAIL = "contact@peermatch.com.br";
-
 const COLUMNS = [
   {
     title: "Use PeerMatch",
@@ -30,7 +28,7 @@ const COLUMNS = [
       { label: "How it works", href: "/how-it-works" },
       { label: "Who it's for", href: "/#solutions" },
       { label: "FAQ", href: "/#faq" },
-      { label: "Contact", href: "/#contact" },
+      { label: "Contact", href: "/contact" },
     ],
   },
 ];
@@ -62,10 +60,10 @@ export function SiteFooter() {
             PeerMatch
           </Link>
           <p>Reviewer suggestions from what researchers actually published, with conflicts checked before you invite.</p>
-          <a className="pm-footer__help" href={`mailto:${EMAIL}`}>
+          <Link className="pm-footer__help" href="/contact">
             <small>Questions, or something broke?</small>
-            {EMAIL}
-          </a>
+            Send us a message
+          </Link>
         </div>
         <nav className="pm-footer__cols" aria-label="Footer">
           {COLUMNS.map(({ title, links }) => (

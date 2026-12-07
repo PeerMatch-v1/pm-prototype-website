@@ -13,7 +13,9 @@ flowchart LR
   A --> R
   A --> C
   R --> C
-  A & R & C --> K[Kernel]
+  E --> M[Contact]
+  A & R & C & M --> K[Kernel]
+  M -->|webhook| D[Discord]
   K -->|Drizzle| DB[(Neon Postgres)]
   K -->|LangChain| OR[OpenRouter<br/>embeddings and chat]
 ```
@@ -30,6 +32,7 @@ flowchart LR
 | `src/backend/kernel/` | Shared infrastructure: environment, database connection, AI clients, sign-in. |
 | `src/backend/corpus/` | The articles users browse, and everything linked to them. |
 | `src/backend/recommendations/` | Submissions and their shortlists. Excluded reviewers have only a table for now. |
+| `src/backend/contact/` | Messages sent from the contact form, and the Discord notification about each one. |
 | `src/backend/assistant/` | Surveys, their messages, and the daily limit, with the model interface their use cases receive. The chat has only its table for now. |
 | `seed/` | The command that imports a corpus run. The app never uses it. |
 | `drizzle/` | Generated migrations. |
