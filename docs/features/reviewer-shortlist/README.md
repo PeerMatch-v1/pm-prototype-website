@@ -2,9 +2,9 @@
 feature: reviewer-shortlist
 status: active
 created: 2026-12-04
-updated: 2026-12-05
-spec: "none (PR #31)"
-milestone: "none"
+updated: 2026-12-07
+spec: "#50"
+milestone: none
 ---
 
 # Reviewer shortlist

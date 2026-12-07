@@ -1,5 +1,11 @@
 # Changelog: Landing page
 
+## 2026-12-07: Contact form
+
+- Spec: #50
+- Tickets: none
+- The "Need help?" section and the footer open the [contact form](../contact/README.md) instead of an email link.
+
 ## 2026-12-06: Survey
 
 - Spec: #38 (milestone "Survey")
