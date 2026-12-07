@@ -196,11 +196,11 @@ function Questions() {
       <div className="lp-faq__grid">
         <details open>
           <summary>Where do reviewer profiles come from?</summary>
-          <p>[draft] Public publication records and researcher profiles. Reviewers can claim and edit theirs.</p>
+          <p>Public publication records and researcher profiles. Reviewers can claim and edit theirs.</p>
         </details>
         <details>
           <summary>Do you store my manuscripts?</summary>
-          <p>[draft] Only while matching, unless you choose to keep a history.</p>
+          <p>Only while matching, unless you choose to keep a history.</p>
         </details>
         <details>
           <summary>How is the match score calculated?</summary>

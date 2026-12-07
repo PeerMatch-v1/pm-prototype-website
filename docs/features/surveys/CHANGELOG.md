@@ -1,5 +1,10 @@
 # Changelog: Surveys
 
+## 2026-12-07: Earlier articles by title
+
+- Spec: none. Bug seen on production.
+- A follow-up no longer names articles from earlier answers by their raw OpenAlex keys (such as "W4415968222"): the model now reads earlier answers with each cited key replaced by the article's title, and is told to refer to them by title. Saved surveys are unchanged.
+
 ## 2026-12-07: Contact form
 
 - Spec: #50
