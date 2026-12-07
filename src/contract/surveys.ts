@@ -73,7 +73,10 @@ export const surveyEvent = z.discriminatedUnion("type", [
   /** The answer is saved, in this survey. */
   z.object({ type: z.literal("done"), surveyId: z.string() }),
   /** Nothing is saved, and the message doesn't count. */
-  z.object({ type: z.literal("failed"), code: z.enum(["model_failed", "embedding_failed"]) }),
+  z.object({
+    type: z.literal("failed"),
+    code: z.enum(["model_failed", "embedding_failed", "provider_quota_exceeded"]),
+  }),
 ]);
 
 export type SurveyEvent = z.infer<typeof surveyEvent>;

@@ -26,6 +26,8 @@ let articles: CorpusArticle[];
 let termUses: TermUse[];
 let embedded: string[];
 let embeddingFails: boolean;
+/** What the embeddings throw when they fail. */
+let embeddingError: Error;
 let saved: Map<string, SavedSubmission & { userId: string }>;
 
 const corpus = {
@@ -56,7 +58,7 @@ const corpus = {
 const embeddings = {
   model: MODEL,
   embedQuery: async (text: string) => {
-    if (embeddingFails) throw new Error("OpenRouter is down");
+    if (embeddingFails) throw embeddingError;
     embedded.push(text);
     return new Array<number>(1536).fill(0);
   },
@@ -101,6 +103,7 @@ beforeEach(() => {
   termUses = [];
   embedded = [];
   embeddingFails = false;
+  embeddingError = new Error("OpenRouter is down");
   embeddings.model = MODEL;
   saved = new Map();
 });
@@ -189,6 +192,22 @@ describe("getting a shortlist", () => {
 
     await expect(createSubmission(ANA, draft)).rejects.toThrow("embedding");
     expect(saved.size).toBe(0);
+  });
+
+  test("tells when OpenRouter is out of credits", async () => {
+    embeddingFails = true;
+    // The OpenAI client, which the embeddings use, sets the HTTP status as `status`.
+    embeddingError = Object.assign(new Error("Insufficient credits"), { status: 402 });
+
+    await expect(createSubmission(ANA, draft)).rejects.toMatchObject({ outOfCredits: true });
+    expect(saved.size).toBe(0);
+  });
+
+  test("doesn't take another failure for a lack of credits", async () => {
+    embeddingFails = true;
+    embeddingError = Object.assign(new Error("Too many requests"), { status: 429 });
+
+    await expect(createSubmission(ANA, draft)).rejects.toMatchObject({ outOfCredits: false });
   });
 });
 

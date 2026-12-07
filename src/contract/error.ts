@@ -9,6 +9,8 @@ const errorCode = z.enum([
   /** The user sent every message they can today, in UTC. */
   "daily_limit_reached",
   "model_failed",
+  /** OpenRouter is out of credits. Trying again can't help until they're topped up. */
+  "provider_quota_exceeded",
 ]);
 
 /** What every endpoint returns when it refuses a request. */

@@ -107,7 +107,12 @@ Takes the options, and answers like `GET /api/v1/submissions/<id>`:
 | 401 | `not_signed_in` | There is no session |
 | 404 | `not_found` | The submission doesn't exist or belongs to someone else |
 | 502 | `embedding_failed` | The submission couldn't be embedded. Nothing is saved or replaced. |
+| 503 | `provider_quota_exceeded` | OpenRouter is out of credits (it answered HTTP 402). Nothing is saved or replaced, and trying again can't help until the credits are topped up. |
 
 ```json
 { "error": { "code": "not_found", "message": "There is no such submission." } }
+```
+
+```json
+{ "error": { "code": "provider_quota_exceeded", "message": "The service reached its usage limit. Try again later." } }
 ```

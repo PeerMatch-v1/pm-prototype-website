@@ -20,6 +20,8 @@ sequenceDiagram
 
 A failed embedding saves nothing. The submission and its shortlist are saved together.
 
+A failed embedding throws `EmbeddingFailed`. Its `outOfCredits` is true when OpenRouter answered HTTP 402, which `isOutOfCredits` in `src/backend/kernel/ai-errors.ts` finds through the error's causes. The endpoints then refuse with `provider_quota_exceeded` (503) and log "OpenRouter is out of credits." for the operator; otherwise with `embedding_failed` (502). LangChain doesn't retry a 402. See [api.md](./api.md#errors).
+
 | File in `src/backend/recommendations/` | Does |
 |---|---|
 | `create-submission.ts`, `open-submission.ts`, `run-submission.ts` | The use cases |
@@ -85,4 +87,5 @@ A submission keeps its embedding, the model that made it, and the options behind
 ## Known limits
 
 - Running again reuses the saved embedding unless `OPENROUTER_EMBEDDING_MODEL` has changed. If it has, embed the corpus again first. Until then no article can be compared, and running again leaves an empty shortlist.
+- An OpenRouter rate limit (HTTP 429) is still reported as `embedding_failed`, with the generic message.
 - The frontend text repeats the match limits and the author score's points. Change both sides together.

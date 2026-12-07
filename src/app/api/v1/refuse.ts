@@ -7,6 +7,7 @@ const STATUSES: Record<ErrorCode, number> = {
   embedding_failed: 502,
   daily_limit_reached: 429,
   model_failed: 502,
+  provider_quota_exceeded: 503,
 };
 
 export function refuse(code: ErrorCode, message: string) {

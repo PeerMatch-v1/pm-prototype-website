@@ -40,7 +40,7 @@ sequenceDiagram
 
 - The first round requires a tool call (`tool_choice: "required"`), so the model always searches. It can search up to three times; the last round keeps the tools declared with `tool_choice: "none"` so it has to answer. Only the last search's articles can be cited, and its query is the one saved.
 - An article's key is the last part of its OpenAlex id (`W2034…`). Citations are the keys in brackets, alone or in lists such as `[W1, W2]`, that the last search found close, in order of first citation.
-- Refusals (`not_found`, `daily_limit_reached`) happen before the model is called, so they answer as ordinary JSON errors. Once streaming starts, a failure ends the stream with a `failed` event and nothing is saved.
+- Refusals (`not_found`, `daily_limit_reached`) happen before the model is called, so they answer as ordinary JSON errors. Once streaming starts, a failure ends the stream with a `failed` event and nothing is saved. Its code is `provider_quota_exceeded` when the model or the search got HTTP 402 from OpenRouter (found by `isOutOfCredits` in `src/backend/kernel/ai-errors.ts`, which also logs "OpenRouter is out of credits."), `embedding_failed` for another search failure, and `model_failed` otherwise. An OpenRouter rate limit (HTTP 429) is still `model_failed` or `embedding_failed`.
 - A new survey is saved only with its first answer, so a failed first question leaves no empty survey.
 - The check and the count aren't atomic: two questions sent at the same moment with one message left can both pass. A prototype accepts this.
 
