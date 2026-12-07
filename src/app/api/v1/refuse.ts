@@ -5,6 +5,8 @@ const STATUSES: Record<ErrorCode, number> = {
   not_signed_in: 401,
   not_found: 404,
   embedding_failed: 502,
+  daily_limit_reached: 429,
+  model_failed: 502,
 };
 
 export function refuse(code: ErrorCode, message: string) {

@@ -7,6 +7,7 @@ const PAGES = [
   { href: "/articles", name: "Articles" },
   { href: "/submissions", name: "Submissions" },
   { href: "/submissions/new", name: "New submission" },
+  { href: "/surveys", name: "Surveys" },
 ];
 
 /** The bar on top of the app's pages. */

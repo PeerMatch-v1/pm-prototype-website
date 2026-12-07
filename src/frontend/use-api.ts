@@ -44,8 +44,11 @@ export function useApi<Body>(path: string, schema: z.ZodType<Body>) {
     setAttempt(attempt + 1);
   }
 
+  /** Loads again, and keeps showing the current answer until the new one arrives. */
+  const refresh = () => setAttempt(attempt + 1);
+
   /** Shows a newer answer, such as the one to a change. */
   const replace = (body: Body) => setResult({ status: "loaded", body });
 
-  return { result, retry, replace };
+  return { result, retry, refresh, replace };
 }

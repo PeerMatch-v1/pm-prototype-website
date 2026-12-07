@@ -1,4 +1,4 @@
-import { and, asc, cosineDistance, desc, eq, inArray, isNotNull, sql, type SQL, type SQLWrapper } from "drizzle-orm";
+import { and, asc, cosineDistance, count, desc, eq, inArray, isNotNull, sql, type SQL, type SQLWrapper } from "drizzle-orm";
 import { db } from "../kernel/db";
 import { EMBEDDING_DIMENSIONS } from "../kernel/embedding-dimensions";
 import {
@@ -14,18 +14,21 @@ import {
   topic,
 } from "./schema";
 
+/** The name or field of an article's primary topic. */
+// A subquery, because an article imported twice can keep an old primary topic.
+const primaryTopic = (column: typeof topic.name | typeof topic.field) =>
+  db
+    .select({ value: column })
+    .from(articleTopic)
+    .innerJoin(topic, eq(topic.id, articleTopic.topicId))
+    .where(and(eq(articleTopic.articleId, article.id), articleTopic.isPrimary))
+    .orderBy(desc(articleTopic.score), asc(topic.id))
+    .limit(1);
+
+const primaryField = () => sql<string | null>`(${primaryTopic(topic.field)})`;
+
 /** Every article, most cited first. */
 async function findArticles() {
-  // A subquery, because an article imported twice can keep an old primary topic.
-  const primaryTopic = (column: typeof topic.name | typeof topic.field) =>
-    db
-      .select({ value: column })
-      .from(articleTopic)
-      .innerJoin(topic, eq(topic.id, articleTopic.topicId))
-      .where(and(eq(articleTopic.articleId, article.id), articleTopic.isPrimary))
-      .orderBy(desc(articleTopic.score), asc(topic.id))
-      .limit(1);
-
   return db
     .select({
       id: article.id,
@@ -35,7 +38,7 @@ async function findArticles() {
       publicationYear: article.publicationYear,
       citedByCount: article.citedByCount,
       topic: sql<string | null>`(${primaryTopic(topic.name)})`,
-      field: sql<string | null>`(${primaryTopic(topic.field)})`,
+      field: primaryField(),
     })
     .from(article)
     .orderBy(desc(article.citedByCount), asc(article.id));
@@ -113,6 +116,50 @@ async function rankArticles(embedding: number[], embeddingModel: string) {
     .from(article)
     .where(eq(article.embeddingModel, embeddingModel))
     .orderBy(distance, asc(article.id));
+}
+
+/** Every article embedded with the model, closest to the embedding first, with what a search filters by. */
+async function rankArticlesForSearch(embedding: number[], embeddingModel: string) {
+  const distance = cosineDistance(article.embedding, embedding);
+  return db
+    .select({
+      id: article.id,
+      title: article.title,
+      match: sql<number>`greatest(0, 1 - (${distance}))`.mapWith(Number),
+      publicationYear: article.publicationYear,
+      citedByCount: article.citedByCount,
+      field: primaryField(),
+    })
+    .from(article)
+    .where(eq(article.embeddingModel, embeddingModel))
+    .orderBy(distance, asc(article.id));
+}
+
+/** The fields of the articles' primary topics, with the most articles first. */
+async function listFields() {
+  const fields = db.select({ field: primaryField().as("field") }).from(article).as("fields");
+  const rows = await db
+    .select({ field: fields.field })
+    .from(fields)
+    .where(isNotNull(fields.field))
+    .groupBy(fields.field)
+    .orderBy(desc(count()), asc(fields.field));
+  return rows.flatMap(({ field }) => field ?? []);
+}
+
+/** The articles with these ids, with what a search shows of them. */
+async function findArticleSummaries(ids: string[]) {
+  return db
+    .select({
+      id: article.id,
+      title: article.title,
+      abstract: article.abstract,
+      publicationYear: article.publicationYear,
+      citedByCount: article.citedByCount,
+      field: primaryField(),
+    })
+    .from(article)
+    .where(inArray(article.id, ids));
 }
 
 /** The articles with these ids. */
@@ -259,7 +306,10 @@ export const corpusRepository = {
   findPlaces,
   findSimilarArticles,
   rankArticles,
+  rankArticlesForSearch,
+  listFields,
   findArticlesById,
+  findArticleSummaries,
   findAuthorsOf,
   findAuthorsById,
   findCoAuthorIds,

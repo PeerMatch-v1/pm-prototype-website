@@ -7,6 +7,7 @@ import { SignInBadge } from "./sign-in-badge";
 const LINKS = [
   { label: "Product", href: "#product" },
   { label: "How it works", href: "/how-it-works" },
+  { label: "Surveys", href: "/surveys" },
   { label: "Solutions", href: "#solutions" },
   { label: "FAQ", href: "#faq" },
 ];
