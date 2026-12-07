@@ -4,12 +4,16 @@ import { refuse } from "../refuse";
 
 export const noSuchSurvey = () => refuse("not_found", "There is no such survey.");
 
+/** Refuses settings that name fields the corpus doesn't have. */
+export const unknownFields = (fields: string[]) =>
+  refuse("invalid_request", `The corpus has no field named ${fields.map((field) => JSON.stringify(field)).join(", ")}.`);
+
 /** Streams an answer as newline-delimited JSON, or refuses the question. */
 export function answer(asked: Asked) {
   if ("refused" in asked) {
-    return asked.refused === "not_found"
-      ? noSuchSurvey()
-      : refuse("daily_limit_reached", "You sent every message you can today. Try again tomorrow.");
+    if (asked.refused === "not_found") return noSuchSurvey();
+    if (asked.refused === "unknown_fields") return unknownFields(asked.fields);
+    return refuse("daily_limit_reached", "You sent every message you can today. Try again tomorrow.");
   }
 
   const encoder = new TextEncoder();
