@@ -1,4 +1,5 @@
 import {
+  date,
   doublePrecision,
   index,
   integer,
@@ -85,4 +86,17 @@ export const shortlistedReviewer = pgTable(
     match: doublePrecision("match").notNull(),
   },
   (table) => [primaryKey({ columns: [table.submissionId, table.authorId] })],
+);
+
+/** How many submissions a user created in a UTC day. */
+export const dailySubmissionCount = pgTable(
+  "daily_submission_count",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => neonAuthUser.id, { onDelete: "cascade" }),
+    day: date("day").notNull(),
+    count: integer("count").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.day] })],
 );

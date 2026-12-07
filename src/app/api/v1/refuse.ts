@@ -6,6 +6,7 @@ const STATUSES: Record<ErrorCode, number> = {
   not_found: 404,
   embedding_failed: 502,
   daily_limit_reached: 429,
+  daily_submission_limit_reached: 429,
   model_failed: 502,
   too_many_messages: 429,
   provider_quota_exceeded: 503,

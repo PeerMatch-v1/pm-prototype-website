@@ -1,6 +1,6 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, lt, sql } from "drizzle-orm";
 import { db } from "../kernel/db";
-import { shortlistedReviewer, submission, submissionAuthor } from "./schema";
+import { dailySubmissionCount, shortlistedReviewer, submission, submissionAuthor } from "./schema";
 import type { Options, Shortlisted } from "./shortlist";
 
 export type NewSubmission = {
@@ -116,7 +116,32 @@ async function replaceShortlist(id: string, { embedding, embeddingModel, options
   ]);
 }
 
+/**
+ * Counts a submission on the day, in one statement, unless the user already created `limit`.
+ * True when it was counted. Parallel calls can't both take the last submission.
+ */
+async function reserveSubmission(userId: string, day: string, limit: number) {
+  const counted = await db
+    .insert(dailySubmissionCount)
+    .values({ userId, day, count: 1 })
+    .onConflictDoUpdate({
+      target: [dailySubmissionCount.userId, dailySubmissionCount.day],
+      set: { count: sql`${dailySubmissionCount.count} + 1` },
+      setWhere: lt(dailySubmissionCount.count, limit),
+    })
+    .returning({ count: dailySubmissionCount.count });
+  return counted.length > 0;
+}
+
+/** Gives back a submission counted on the day. The count never goes below 0. */
+async function refundSubmission(userId: string, day: string) {
+  await db
+    .update(dailySubmissionCount)
+    .set({ count: sql`greatest(${dailySubmissionCount.count} - 1, 0)` })
+    .where(and(eq(dailySubmissionCount.userId, userId), eq(dailySubmissionCount.day, day)));
+}
+
 /** How the recommendations use cases reach the database. `index.ts` injects it. */
-export const recommendationsRepository = { create, list, find, replaceShortlist };
+export const recommendationsRepository = { create, list, find, replaceShortlist, reserveSubmission, refundSubmission };
 
 export type RecommendationsRepository = typeof recommendationsRepository;

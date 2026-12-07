@@ -13,6 +13,8 @@ export function Failure({ code, submissionId }: { code?: ErrorCode; submissionId
           </a>{" "}
           in another tab, then try again here.
         </span>
+      ) : code === "daily_submission_limit_reached" ? (
+        "You created every submission you can today. Try again tomorrow, after midnight UTC."
       ) : code === "provider_quota_exceeded" ? (
         "PeerMatch reached its usage limit for the AI service, so it can't find reviewers right now. Try again later."
       ) : (

@@ -8,6 +8,8 @@ const errorCode = z.enum([
   "embedding_failed",
   /** The user sent every message they can today, in UTC. */
   "daily_limit_reached",
+  /** The user created every submission they can today, in UTC. */
+  "daily_submission_limit_reached",
   "model_failed",
   /** The sender wrote too many contact messages in the last hour. */
   "too_many_messages",
