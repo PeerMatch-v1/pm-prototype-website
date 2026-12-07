@@ -11,12 +11,14 @@ const EMBEDDING_MODEL = "embedding-a";
 type CorpusArticle = { id: string; title: string; match: number };
 
 /** A step of what the model does: write text, search, or fail. */
-type Step = { text: string } | { search: string } | { fail: true };
+type Step = { text: string } | { search: string } | { fail: true; statusCode?: number };
 
 let articles: CorpusArticle[];
 let embedded: string[];
 let searches: unknown[];
 let embeddingFails: boolean;
+/** What the embeddings throw when they fail. */
+let embeddingError: Error;
 let script: Step[];
 let modelCalls: ModelInput[];
 /** What the search tool told the model. */
@@ -31,7 +33,8 @@ const model: Model = {
     modelCalls.push(structuredClone({ ...input, tools: [] }));
     for (const step of script) {
       if ("fail" in step) {
-        yield { type: "failure", error: new Error("The model is down") };
+        // @langchain/openrouter sets the HTTP status as `statusCode`.
+        yield { type: "failure", error: Object.assign(new Error("The model is down"), { statusCode: step.statusCode }) };
         return;
       }
       if ("text" in step) {
@@ -57,7 +60,7 @@ const model: Model = {
 const embeddings = {
   model: EMBEDDING_MODEL,
   embedQuery: async (text: string) => {
-    if (embeddingFails) throw new Error("OpenRouter is down");
+    if (embeddingFails) throw embeddingError;
     embedded.push(text);
     return new Array<number>(1536).fill(0);
   },
@@ -159,6 +162,7 @@ beforeEach(() => {
   embedded = [];
   searches = [];
   embeddingFails = false;
+  embeddingError = new Error("OpenRouter is down");
   script = [{ search: "thermodynamics in petroleum engineering" }, { text: "Two articles cover it [W1] [W2]." }];
   modelCalls = [];
   toolResults = [];
@@ -306,6 +310,26 @@ describe("failures", () => {
     const events = await start("thermodynamics?");
 
     expect(Array.isArray(events) && events.at(-1)).toEqual({ type: "failed", code: "embedding_failed" });
+    expect((await surveys().listSurveys(ANA)).surveys).toEqual([]);
+  });
+
+  test("of the model, out of credits, end the answer with provider_quota_exceeded", async () => {
+    script = [{ search: "thermodynamics" }, { fail: true, statusCode: 402 }];
+
+    const events = await start("thermodynamics?");
+
+    expect(Array.isArray(events) && events.at(-1)).toEqual({ type: "failed", code: "provider_quota_exceeded" });
+    expect((await surveys().listSurveys(ANA)).surveys).toEqual([]);
+  });
+
+  test("of the search, out of credits, end the answer with provider_quota_exceeded", async () => {
+    embeddingFails = true;
+    // The OpenAI client, which the embeddings use, sets the HTTP status as `status`.
+    embeddingError = Object.assign(new Error("Insufficient credits"), { status: 402 });
+
+    const events = await start("thermodynamics?");
+
+    expect(Array.isArray(events) && events.at(-1)).toEqual({ type: "failed", code: "provider_quota_exceeded" });
     expect((await surveys().listSurveys(ANA)).surveys).toEqual([]);
   });
 });

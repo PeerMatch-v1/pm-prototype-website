@@ -6,6 +6,12 @@
 - Tickets: none
 - When an answer fails, the note links to the [contact form](../contact/README.md) to report it, with the survey attached.
 
+## 2026-12-07: Out of OpenRouter credits
+
+- Spec: none. Issue: #49 (in part: rate limits aren't handled yet)
+- When PeerMatch's OpenRouter account is out of credits, an answer ends with a usage limit message instead of a generic failure, without a Try again button. Nothing is saved or counted.
+- The stream's `failed` event has a new code, `provider_quota_exceeded`, and the server logs "OpenRouter is out of credits."
+
 ## 2026-12-06: Survey
 
 - Spec: #38 (milestone "Survey")

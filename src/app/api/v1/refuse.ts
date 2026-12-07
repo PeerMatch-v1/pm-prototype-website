@@ -8,6 +8,7 @@ const STATUSES: Record<ErrorCode, number> = {
   daily_limit_reached: 429,
   model_failed: 502,
   too_many_messages: 429,
+  provider_quota_exceeded: 503,
 };
 
 export function refuse(code: ErrorCode, message: string) {

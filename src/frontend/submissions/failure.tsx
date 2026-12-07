@@ -13,6 +13,8 @@ export function Failure({ code, submissionId }: { code?: ErrorCode; submissionId
           </a>{" "}
           in another tab, then try again here.
         </span>
+      ) : code === "provider_quota_exceeded" ? (
+        "PeerMatch reached its usage limit for the AI service, so it can't find reviewers right now. Try again later."
       ) : (
         <span>
           The search for reviewers failed. Try again. If it keeps failing,{" "}

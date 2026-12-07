@@ -26,6 +26,7 @@ flowchart TD
   K --> V[Survey saved, message counted]
   N --> V
   M & S & A -->|fails| F["Error with Try again: nothing saved or counted"]
+  M & S -->|OpenRouter out of credits| O["Usage limit message, no Try again: nothing saved or counted"]
 ```
 
 The model always searches before it answers, and the user's message is never embedded as it is: a follow-up such as "and for offshore wells?" becomes a complete query from the earlier messages. Only articles the last search found close can be cited; any other key the model writes is dropped.
@@ -67,6 +68,7 @@ Set in a panel above the question box. They apply to every later question of tha
 - Matches use the shortlist's labels (Strong, Moderate, Weak, Very weak). Articles under 35% are never cited.
 - The corpus has some articles twice; a search keeps only the closest copy.
 - The model only knows the titles, abstracts and details of this prototype's corpus, and the answer says so: it is not a literature search.
+- When PeerMatch's OpenRouter account is out of credits, the user reads "PeerMatch reached its usage limit for the AI service, so it can't answer right now. Try again later." There is no Try again button, and the question stays in the input to send later.
 - Surveys are visible only to their user. Deleting a survey deletes its messages. The question and the corpus's text are sent to OpenRouter.
 
 ## More

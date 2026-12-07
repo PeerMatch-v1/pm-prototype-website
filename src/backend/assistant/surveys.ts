@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { embeddings as kernelEmbeddings } from "../kernel/ai";
+import { isOutOfCredits } from "../kernel/ai-errors";
 import { EMBEDDING_DIMENSIONS } from "../kernel/embedding-dimensions";
 import type { ArticleSummary, Corpus } from "./corpus";
 import { createDailyLimit } from "./daily-limit";
@@ -25,7 +26,16 @@ export type SurveyEvent =
   | { type: "text"; delta: string }
   | { type: "citations"; articles: CitedArticle[] }
   | { type: "done"; surveyId: string }
-  | { type: "failed"; code: "model_failed" | "embedding_failed" };
+  | { type: "failed"; code: SurveyFailure };
+
+/** Why an answer failed. `provider_quota_exceeded`: OpenRouter is out of credits. */
+export type SurveyFailure = "model_failed" | "embedding_failed" | "provider_quota_exceeded";
+
+/** Why an answer failed, from the model's or the search's error. */
+function failureOf(error: unknown): SurveyFailure {
+  if (isOutOfCredits(error)) return "provider_quota_exceeded";
+  return error instanceof SearchFailed ? "embedding_failed" : "model_failed";
+}
 
 /** The stream of an answer, or why the question was refused before reaching the model. */
 export type Asked = { refused: "not_found" | "daily_limit_reached" } | { events: AsyncIterable<SurveyEvent> };
@@ -143,8 +153,10 @@ export function createSurveys({ repository, corpus, embeddings, model, describeM
         content += event.delta;
         yield { type: "text", delta: event.delta };
       } else if (event.type === "failure") {
-        console.error(event.error);
-        yield { type: "failed", code: event.error instanceof SearchFailed ? "embedding_failed" : "model_failed" };
+        const code = failureOf(event.error);
+        if (code === "provider_quota_exceeded") console.error("OpenRouter is out of credits.", event.error);
+        else console.error(event.error);
+        yield { type: "failed", code };
         return;
       }
     }
