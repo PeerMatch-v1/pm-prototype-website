@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { createCreateSubmission } from "./create-submission";
+import { createCreateSubmission, DailySubmissionLimitReached } from "./create-submission";
+import { EmbeddingFailed } from "./embed";
 import { createOpenSubmission } from "./open-submission";
 import type { RecommendationsRepository, SavedSubmission } from "./repository";
 import { createRunSubmission } from "./run-submission";
@@ -29,6 +30,9 @@ let embeddingFails: boolean;
 /** What the embeddings throw when they fail. */
 let embeddingError: Error;
 let saved: Map<string, SavedSubmission & { userId: string }>;
+/** Submissions counted per user and UTC day, as `userId day`. */
+let submissionCounts: Map<string, number>;
+let now: Date;
 
 const corpus = {
   rankArticles: async (_embedding: number[], model: string) =>
@@ -77,9 +81,21 @@ const repository: Omit<RecommendationsRepository, "list"> = {
   replaceShortlist: async (id, changes) => {
     saved.set(id, { ...saved.get(id)!, ...changes });
   },
+  // Synchronous, like the single statement it stands for: parallel calls can't both take the last slot.
+  reserveSubmission: async (userId, day, limit) => {
+    const key = `${userId} ${day}`;
+    const count = submissionCounts.get(key) ?? 0;
+    if (count >= limit) return false;
+    submissionCounts.set(key, count + 1);
+    return true;
+  },
+  refundSubmission: async (userId, day) => {
+    const key = `${userId} ${day}`;
+    submissionCounts.set(key, Math.max(0, (submissionCounts.get(key) ?? 0) - 1));
+  },
 };
 
-const createSubmission = createCreateSubmission({ repository, corpus, embeddings });
+const createSubmission = createCreateSubmission({ repository, corpus, embeddings, clock: () => now });
 const openSubmission = createOpenSubmission({ repository, corpus });
 const runSubmission = createRunSubmission({ repository, corpus, embeddings });
 
@@ -106,6 +122,8 @@ beforeEach(() => {
   embeddingError = new Error("OpenRouter is down");
   embeddings.model = MODEL;
   saved = new Map();
+  submissionCounts = new Map();
+  now = new Date("2026-12-06T10:00:00Z");
 });
 
 describe("getting a shortlist", () => {
@@ -208,6 +226,55 @@ describe("getting a shortlist", () => {
     embeddingError = Object.assign(new Error("Too many requests"), { status: 429 });
 
     await expect(createSubmission(ANA, draft)).rejects.toMatchObject({ outOfCredits: false });
+  });
+});
+
+describe("the daily submission limit", () => {
+  async function submit(count: number, userId = ANA) {
+    for (let n = 0; n < count; n++) await createSubmission(userId, draft);
+  }
+
+  test("refuses the 21st submission of a UTC day before embedding it", async () => {
+    await submit(20);
+    embedded = [];
+
+    await expect(createSubmission(ANA, draft)).rejects.toBeInstanceOf(DailySubmissionLimitReached);
+    expect(embedded).toEqual([]);
+    expect(saved.size).toBe(20);
+  });
+
+  test("is counted for each user", async () => {
+    await submit(20);
+
+    await expect(createSubmission(RUI, draft)).resolves.toEqual(expect.any(String));
+  });
+
+  test("lets only the submissions left through when they are sent at once", async () => {
+    await submit(19);
+
+    const results = await Promise.allSettled([createSubmission(ANA, draft), createSubmission(ANA, draft)]);
+
+    expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
+    expect(saved.size).toBe(20);
+  });
+
+  test("doesn't count a submission whose embedding failed", async () => {
+    await submit(19);
+    embeddingFails = true;
+    await expect(createSubmission(ANA, draft)).rejects.toBeInstanceOf(EmbeddingFailed);
+
+    embeddingFails = false;
+
+    await expect(createSubmission(ANA, draft)).resolves.toEqual(expect.any(String));
+  });
+
+  test("starts again on the next UTC day", async () => {
+    now = new Date("2026-12-06T23:30:00Z");
+    await submit(20);
+
+    now = new Date("2026-12-07T00:30:00Z");
+
+    await expect(createSubmission(ANA, draft)).resolves.toEqual(expect.any(String));
   });
 });
 

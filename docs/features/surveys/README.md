@@ -17,16 +17,16 @@ A signed-in user asks a model, in their own words, what the corpus has on a subj
 flowchart TD
   Q[User asks a question] --> L{Messages left today?}
   L -- no --> R[Input disabled: try again tomorrow]
-  L -- yes --> M["Model writes a search query from the survey"]
+  L -- yes, and one is counted --> M["Model writes a search query from the survey"]
   M --> S["Search the corpus, within the survey settings"]
   S --> C{Any article at 35% or more?}
   C -- no --> N["Answer: the corpus has nothing close, no citations"]
   C -- yes --> A["Answer streams word by word, citing [W…] keys"]
   A --> K[Cited articles shown as cards]
-  K --> V[Survey saved, message counted]
+  K --> V[Survey saved]
   N --> V
-  M & S & A -->|fails| F["Error with Try again: nothing saved or counted"]
-  M & S -->|OpenRouter out of credits| O["Usage limit message, no Try again: nothing saved or counted"]
+  M & S & A -->|fails| F["Error with Try again: nothing saved, message given back"]
+  M & S -->|OpenRouter out of credits| O["Usage limit message, no Try again: nothing saved, message given back"]
 ```
 
 The model always searches before it answers, and the user's message is never embedded as it is: a follow-up such as "and for offshore wells?" becomes a complete query from the earlier messages. Only articles the last search found close can be cited; any other key the model writes is dropped.
@@ -63,7 +63,7 @@ Set in a panel above the question box. They apply to every later question of tha
 
 ## Rules and limits
 
-- **Daily limit**: 30 messages per user per UTC day, counted across surveys (and chats, once they exist). A message counts only when its answer is saved; a refused or failed one doesn't.
+- **Daily limit**: 30 messages per user per UTC day, counted across surveys (and chats, once they exist). A message counts as soon as it is sent, before the model answers, so stopping an answer still counts it; a refused one doesn't, and one whose answer the model or the search failed is given back.
 - The model reads the survey's 20 most recent earlier messages, plus the new question.
 - Matches use the shortlist's labels (Strong, Moderate, Weak, Very weak). Articles under 35% are never cited.
 - The corpus has some articles twice; a search keeps only the closest copy.

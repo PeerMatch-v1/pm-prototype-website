@@ -37,8 +37,14 @@ function failureOf(error: unknown): SurveyFailure {
   return error instanceof SearchFailed ? "embedding_failed" : "model_failed";
 }
 
+/** Settings that name fields the corpus doesn't have, which are left out of the model's instructions. */
+export type UnknownFields = { refused: "unknown_fields"; fields: string[] };
+
 /** The stream of an answer, or why the question was refused before reaching the model. */
-export type Asked = { refused: "not_found" | "daily_limit_reached" } | { events: AsyncIterable<SurveyEvent> };
+export type Asked = { refused: "not_found" | "daily_limit_reached" } | UnknownFields | { events: AsyncIterable<SurveyEvent> };
+
+/** The settings as changed, or why they weren't. */
+export type ChangedSettings = { refused: "not_found" } | UnknownFields | { settings: SurveySettings };
 
 type Embeddings = Pick<typeof kernelEmbeddings, "model" | "embedQuery">;
 
@@ -125,9 +131,20 @@ export function createSurveys({ repository, corpus, embeddings, model, describeM
     return { tool, found };
   }
 
-  /** Streams the answer to a question, and saves both when the answer is complete. */
+  /** The fields of the settings that the corpus doesn't have. The settings go into the model's instructions. */
+  async function unknownFields({ fields }: SurveySettings) {
+    if (fields.length === 0) return [];
+    const known = new Set(await corpus.listFields());
+    return fields.filter((field) => !known.has(field));
+  }
+
+  /**
+   * Streams the answer to a question, and saves both when the answer is complete. The question
+   * was counted on `day`, and is given back when the model or the search fails.
+   */
   async function* answer(
     userId: string,
+    day: string,
     survey: Pick<SavedSurvey, "id" | "title" | "settings" | "messages"> & { isNew: boolean },
     question: string,
   ): AsyncGenerator<SurveyEvent> {
@@ -156,6 +173,7 @@ export function createSurveys({ repository, corpus, embeddings, model, describeM
         const code = failureOf(event.error);
         if (code === "provider_quota_exceeded") console.error("OpenRouter is out of credits.", event.error);
         else console.error(event.error);
+        await dailyLimit.refund(userId, day);
         yield { type: "failed", code };
         return;
       }
@@ -167,7 +185,6 @@ export function createSurveys({ repository, corpus, embeddings, model, describeM
     const target = survey.isNew ? { id: survey.id, title: survey.title, settings: survey.settings } : { id: survey.id };
     await repository.saveAnswer({
       userId,
-      day: dailyLimit.today(),
       survey: target,
       question,
       answer: { content, model: model.name, searchQuery, citations },
@@ -197,17 +214,21 @@ export function createSurveys({ repository, corpus, embeddings, model, describeM
   return {
     /** Starts a survey with a first question. The survey is saved with the answer. */
     async startSurvey(userId: string, { question, settings }: { question: string; settings: SurveySettings }): Promise<Asked> {
-      if (!(await dailyLimit.allows(userId))) return { refused: "daily_limit_reached" };
+      const unknown = await unknownFields(settings);
+      if (unknown.length > 0) return { refused: "unknown_fields", fields: unknown };
+      const day = await dailyLimit.reserve(userId);
+      if (!day) return { refused: "daily_limit_reached" };
       const survey = { id: newId(), title: question.trim(), settings, messages: [], isNew: true };
-      return { events: answer(userId, survey, question.trim()) };
+      return { events: answer(userId, day, survey, question.trim()) };
     },
 
     /** Asks a question in one of the user's surveys. */
     async askSurvey(userId: string, id: string, question: string): Promise<Asked> {
       const survey = await repository.findSurvey(userId, id);
       if (!survey) return { refused: "not_found" };
-      if (!(await dailyLimit.allows(userId))) return { refused: "daily_limit_reached" };
-      return { events: answer(userId, { ...survey, isNew: false }, question.trim()) };
+      const day = await dailyLimit.reserve(userId);
+      if (!day) return { refused: "daily_limit_reached" };
+      return { events: answer(userId, day, { ...survey, isNew: false }, question.trim()) };
     },
 
     /** The user's surveys, newest first, with the fields their settings can choose from. */
@@ -223,8 +244,12 @@ export function createSurveys({ repository, corpus, embeddings, model, describeM
       return { ...survey, messages: await withArticles(survey.messages) };
     },
 
-    /** Changes the settings later questions of the survey search with. False when there is no such survey. */
-    changeSettings: (userId: string, id: string, settings: SurveySettings) => repository.changeSettings(userId, id, settings),
+    /** Changes the settings later questions of the survey search with. */
+    async changeSettings(userId: string, id: string, settings: SurveySettings): Promise<ChangedSettings> {
+      const unknown = await unknownFields(settings);
+      if (unknown.length > 0) return { refused: "unknown_fields", fields: unknown };
+      return (await repository.changeSettings(userId, id, settings)) ? { settings } : { refused: "not_found" };
+    },
 
     /** False when there is no such survey. */
     deleteSurvey: (userId: string, id: string) => repository.deleteSurvey(userId, id),

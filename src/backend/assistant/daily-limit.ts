@@ -3,8 +3,17 @@ import type { AssistantRepository } from "./repository";
 /** How many messages a user can send in a UTC day, across their surveys and chats. */
 export const DAILY_LIMIT = 30;
 
-/** The daily limit, which surveys and chats share. A message counts once its answer is saved. */
-export function createDailyLimit({ repository, clock }: { repository: Pick<AssistantRepository, "countMessages">; clock: () => Date }) {
+type Dependencies = {
+  repository: Pick<AssistantRepository, "countMessages" | "reserveMessage" | "refundMessage">;
+  clock: () => Date;
+};
+
+/**
+ * The daily limit, which surveys and chats share. A message counts as soon as it is sent, before
+ * the model answers, so stopping an answer or sending several at once can't go past it. Only an
+ * answer the model or the search failed gives the message back.
+ */
+export function createDailyLimit({ repository, clock }: Dependencies) {
   /** Today in UTC, as YYYY-MM-DD: the day a message sent now counts on. */
   const today = () => clock().toISOString().slice(0, 10);
 
@@ -14,8 +23,14 @@ export function createDailyLimit({ repository, clock }: { repository: Pick<Assis
     return { used, left: Math.max(0, DAILY_LIMIT - used), limit: DAILY_LIMIT };
   }
 
-  /** Whether the user can send another message today. */
-  const allows = async (userId: string) => (await usage(userId)).left > 0;
+  /** Counts a message, when the user has one left today. Returns the day it counts on, or undefined. */
+  async function reserve(userId: string) {
+    const day = today();
+    return (await repository.reserveMessage(userId, day, DAILY_LIMIT)) ? day : undefined;
+  }
 
-  return { today, usage, allows };
+  /** Gives back a message counted on the day, whose answer failed. */
+  const refund = (userId: string, day: string) => repository.refundMessage(userId, day);
+
+  return { usage, reserve, refund };
 }

@@ -11,6 +11,8 @@ import type { Model, ModelEvent, ModelInput } from "./model";
 
 /** How many times the model can call tools before it must answer. */
 const MOST_TOOL_ROUNDS = 3;
+/** What the model reads for a tool call beyond the first of a round, which doesn't run. */
+const SKIPPED_CALL = "Not run: only one search runs at a time. Use the result of the first one, or search again on its own.";
 
 /** The kernel's chat model, behind the assistant's model interface. */
 export function createLangChainModel(chatModel: typeof kernelChatModel, name: string): Model {
@@ -42,12 +44,19 @@ export function createLangChainModel(chatModel: typeof kernelChatModel, name: st
         }
 
         history.push(reply);
-        for (const call of calls) {
+        // Each call can cost an embedding, so only the first of a round runs. The others still get
+        // an answer, which the API requires for every call.
+        for (const [index, call] of calls.entries()) {
+          const id = call.id ?? call.name;
+          if (index > 0) {
+            history.push(new ToolMessage({ content: SKIPPED_CALL, tool_call_id: id }));
+            continue;
+          }
           yield { type: "tool_call", name: call.name, args: call.args };
           const tool = tools.find(({ name }) => name === call.name);
           const result = tool ? await tool.run(call.args) : `There is no tool named ${call.name}.`;
           yield { type: "tool_result", name: call.name, result };
-          history.push(new ToolMessage({ content: result, tool_call_id: call.id ?? call.name }));
+          history.push(new ToolMessage({ content: result, tool_call_id: id }));
         }
       }
     } catch (error) {

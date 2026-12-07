@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, lt, sql } from "drizzle-orm";
 import { db } from "../kernel/db";
 import { dailyMessageCount, survey, surveyMessage, type Citation } from "./schema";
 import type { SurveySettings } from "./settings";
@@ -26,8 +26,6 @@ type Answer = Pick<SavedMessage, "content" | "model" | "searchQuery" | "citation
 
 export type NewAnswer = {
   userId: string;
-  /** The UTC day it counts on, as YYYY-MM-DD. */
-  day: string;
   /** A new survey, which is saved with it, or the id of one. */
   survey: { id: string } | Pick<SavedSurvey, "id" | "title" | "settings">;
   question: string;
@@ -55,21 +53,39 @@ async function countMessages(userId: string, day: string) {
   return row?.count ?? 0;
 }
 
-/** Saves a question with its answer, and the survey when it is new, and counts the question. */
-async function saveAnswer({ userId, day, survey: target, question, answer }: NewAnswer) {
-  const user = { surveyId: target.id, role: "user" as const, content: question, citations: [] };
-  const messages = db.insert(surveyMessage).values([user, { surveyId: target.id, role: "assistant", ...answer }]);
-  const count = db
+/**
+ * Counts a message on the day, in one statement, unless the user already sent `limit`. True when
+ * it was counted. Parallel calls can't both take the last message.
+ */
+async function reserveMessage(userId: string, day: string, limit: number) {
+  const counted = await db
     .insert(dailyMessageCount)
     .values({ userId, day, count: 1 })
     .onConflictDoUpdate({
       target: [dailyMessageCount.userId, dailyMessageCount.day],
       set: { count: sql`${dailyMessageCount.count} + 1` },
-    });
-  if (!("title" in target)) return void (await db.batch([messages, count]));
+      setWhere: lt(dailyMessageCount.count, limit),
+    })
+    .returning({ count: dailyMessageCount.count });
+  return counted.length > 0;
+}
+
+/** Gives back a message counted on the day. The count never goes below 0. */
+async function refundMessage(userId: string, day: string) {
+  await db
+    .update(dailyMessageCount)
+    .set({ count: sql`greatest(${dailyMessageCount.count} - 1, 0)` })
+    .where(and(eq(dailyMessageCount.userId, userId), eq(dailyMessageCount.day, day)));
+}
+
+/** Saves a question with its answer, and the survey when it is new. The daily limit counted the question already. */
+async function saveAnswer({ userId, survey: target, question, answer }: NewAnswer) {
+  const user = { surveyId: target.id, role: "user" as const, content: question, citations: [] };
+  const messages = db.insert(surveyMessage).values([user, { surveyId: target.id, role: "assistant", ...answer }]);
+  if (!("title" in target)) return void (await messages);
 
   const { id, title, settings } = target;
-  await db.batch([db.insert(survey).values({ id, userId, title, ...columnsFrom(settings) }), messages, count]);
+  await db.batch([db.insert(survey).values({ id, userId, title, ...columnsFrom(settings) }), messages]);
 }
 
 /** The user's surveys, newest first. */
@@ -127,6 +143,15 @@ async function deleteSurvey(userId: string, id: string) {
 }
 
 /** How the assistant use cases reach the database. `index.ts` injects it. */
-export const assistantRepository = { countMessages, saveAnswer, listSurveys, findSurvey, changeSettings, deleteSurvey };
+export const assistantRepository = {
+  countMessages,
+  reserveMessage,
+  refundMessage,
+  saveAnswer,
+  listSurveys,
+  findSurvey,
+  changeSettings,
+  deleteSurvey,
+};
 
 export type AssistantRepository = typeof assistantRepository;

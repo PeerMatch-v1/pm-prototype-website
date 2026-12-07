@@ -3,7 +3,7 @@ import { changeSettings, deleteSurvey, openSurvey } from "@/backend/assistant";
 import { surveySettings, type SurveyResponse, type SurveySettings } from "@/contract/surveys";
 import { refuse } from "../../refuse";
 import { notSignedIn, signedInUser } from "../../signed-in-user";
-import { noSuchSurvey } from "../answer";
+import { noSuchSurvey, unknownFields } from "../answer";
 
 type Context = RouteContext<"/api/v1/surveys/[id]">;
 
@@ -28,8 +28,12 @@ export async function PATCH(request: Request, context: Context) {
   const settings = surveySettings.safeParse(await request.json().catch(() => undefined));
   if (!settings.success) return refuse("invalid_request", z.prettifyError(settings.error));
 
-  const body: SurveySettings = settings.data;
-  return (await changeSettings(userId, id, body)) ? Response.json(body) : noSuchSurvey();
+  const changed = await changeSettings(userId, id, settings.data);
+  if ("settings" in changed) {
+    const body: SurveySettings = changed.settings;
+    return Response.json(body);
+  }
+  return changed.refused === "unknown_fields" ? unknownFields(changed.fields) : noSuchSurvey();
 }
 
 export async function DELETE(_request: Request, context: Context) {

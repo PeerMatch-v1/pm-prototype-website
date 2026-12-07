@@ -3,7 +3,7 @@ import { createSubmission, listSubmissions } from "@/backend/recommendations";
 import { newSubmission, type NewSubmissionResponse, type SubmissionsResponse } from "@/contract/submissions";
 import { refuse } from "../refuse";
 import { notSignedIn, signedInUser } from "../signed-in-user";
-import { embeddingFailed } from "./refusals";
+import { submissionFailed } from "./refusals";
 
 export async function GET() {
   const userId = await signedInUser();
@@ -24,6 +24,6 @@ export async function POST(request: Request) {
     const body: NewSubmissionResponse = { id: await createSubmission(userId, submission.data) };
     return Response.json(body, { status: 201 });
   } catch (error) {
-    return embeddingFailed(error);
+    return submissionFailed(error);
   }
 }

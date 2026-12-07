@@ -18,4 +18,6 @@ export const embeddings = new OpenAIEmbeddings({
 export const chatModel = new ChatOpenRouter({
   apiKey: env.OPENROUTER_API_KEY,
   model: env.OPENROUTER_CHAT_MODEL,
+  // Caps what one call can cost. An answer is a few sentences, far below it.
+  maxTokens: 1000,
 });
