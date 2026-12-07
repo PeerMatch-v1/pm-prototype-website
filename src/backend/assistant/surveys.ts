@@ -57,9 +57,22 @@ class SearchFailed extends Error {
 /** The last part of an OpenAlex id, such as W2034. The model cites articles with it. */
 const keyOf = (id: string) => id.slice(id.lastIndexOf("/") + 1);
 
-/** The keys an answer cites, in order: `[W1]`, and lists such as `[W1, W2]`. */
-const citedKeys = (content: string) =>
-  [...content.matchAll(/\[([^\][]+)\]/g)].flatMap(([, inside]) => inside.split(/[\s,;]+/).filter(Boolean));
+/** Brackets that may cite: `[W1]`, and lists such as `[W1, W2]`. */
+const BRACKETS = /\[([^\][]+)\]/g;
+const keysIn = (inside: string) => inside.split(/[\s,;]+/).filter(Boolean);
+
+/** The keys an answer cites, in order. */
+const citedKeys = (content: string) => [...content.matchAll(BRACKETS)].flatMap(([, inside]) => keysIn(inside));
+
+/**
+ * An earlier answer as the model reads it: each bracket that cites an article becomes its quoted
+ * title, so the model doesn't take an old key for one the current search returned.
+ */
+const withTitles = (content: string, titles: Map<string, string>) =>
+  content.replace(BRACKETS, (bracket, inside: string) => {
+    const named = keysIn(inside).flatMap((key) => titles.get(key) ?? []);
+    return named.length > 0 ? named.map((title) => `"${title}"`).join(", ") : bracket;
+  });
 
 const searchArguments = z.object({
   query: z.string().trim().min(1).describe("A complete search query, in English, for the articles to find"),
@@ -74,7 +87,8 @@ The corpus is the small set of scholarly articles this prototype holds: only the
 For every question:
 1. Call the search tool once with a complete search query: rewrite the question, with what the earlier messages say it is about, into a few words that describe the articles to find.
 2. Answer in a few sentences, only from the articles the search returned. Cite each article you rely on with its key in brackets, such as [W2034]. Never cite or describe an article the search didn't return, and never add facts that aren't in them.
-3. When the search says no article is close, say that this prototype's corpus has nothing close to the question, and cite nothing.
+3. Earlier answers name their articles in quotes, by title. Refer to an article of earlier answers by its title too, never by a key: write a key in brackets only for an article the current search returned.
+4. When the search says no article is close, say that this prototype's corpus has nothing close to the question, and cite nothing.
 
 Say plainly, when it matters, that you only know this prototype's corpus, and that this is not a literature search.`;
 
@@ -149,7 +163,7 @@ export function createSurveys({ repository, corpus, embeddings, model, describeM
     question: string,
   ): AsyncGenerator<SurveyEvent> {
     const { tool, found } = searchTool(survey.settings);
-    const earlier: ModelMessage[] = survey.messages.slice(-CONTEXT_MESSAGES).map(({ role, content }) => ({ role, content }));
+    const earlier = await history(survey.messages.slice(-CONTEXT_MESSAGES));
     const system = `${INSTRUCTIONS}\n\nThe user's settings: ${describeSettings(survey.settings)}`;
 
     let content = "";
@@ -193,10 +207,29 @@ export function createSurveys({ repository, corpus, embeddings, model, describeM
     yield { type: "done", surveyId: survey.id };
   }
 
+  /** The articles saved messages cite, by id. The corpus isn't asked when they cite none. */
+  async function summariesOf(messages: SavedMessage[]) {
+    const ids = [...new Set(messages.flatMap(({ citations }) => citations.map(({ articleId }) => articleId)))];
+    return new Map((ids.length > 0 ? await corpus.summarizeArticles(ids) : []).map((article) => [article.id, article]));
+  }
+
+  /** Earlier messages as the model reads them: answers name the articles they cited by title. The saved messages don't change. */
+  async function history(messages: SavedMessage[]): Promise<ModelMessage[]> {
+    const summaries = await summariesOf(messages);
+    return messages.map(({ role, content, citations }) => {
+      const titles = new Map(
+        citations.flatMap(({ articleId }) => {
+          const summary = summaries.get(articleId);
+          return summary ? [[keyOf(articleId), summary.title] as const] : [];
+        }),
+      );
+      return { role, content: titles.size > 0 ? withTitles(content, titles) : content };
+    });
+  }
+
   /** The cited articles of saved messages, as their cards show them. */
   async function withArticles(messages: SavedMessage[]) {
-    const ids = [...new Set(messages.flatMap(({ citations }) => citations.map(({ articleId }) => articleId)))];
-    const summaries = new Map((ids.length > 0 ? await corpus.summarizeArticles(ids) : []).map((article) => [article.id, article]));
+    const summaries = await summariesOf(messages);
     return messages.map(({ id, role, content, searchQuery, citations }) => ({
       id,
       role,

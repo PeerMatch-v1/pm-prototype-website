@@ -382,9 +382,25 @@ describe("keeping surveys", () => {
 
     expect(modelCalls[1].messages).toEqual([
       { role: "user", content: "thermodynamics?" },
-      { role: "assistant", content: "Two articles cover it [W1] [W2]." },
+      { role: "assistant", content: 'Two articles cover it "Thermodynamics of offshore wells" "Heat in drilling fluids".' },
       { role: "user", content: "and for offshore wells?" },
     ]);
+  });
+
+  test("a follow-up names the articles of earlier answers by title, not by key", async () => {
+    script = [{ search: "thermodynamics" }, { text: "Both do [W2, W1; W9], and [sic] stays." }];
+    await start("thermodynamics?");
+    script = [{ search: "offshore" }, { text: "One does [W1]." }];
+
+    await ask("S1", "which of these are about offshore fields?");
+
+    expect(modelCalls[1].messages[1]).toEqual({
+      role: "assistant",
+      content: 'Both do "Heat in drilling fluids", "Thermodynamics of offshore wells", and [sic] stays.',
+    });
+    expect(modelCalls[1].system).toMatch(/article of earlier answers by its title.*never by a key/i);
+    const { messages } = (await surveys().openSurvey(ANA, "S1"))!;
+    expect(messages[1].content).toBe("Both do [W2, W1; W9], and [sic] stays.");
   });
 
   test("the model reads at most the 20 most recent earlier messages", async () => {

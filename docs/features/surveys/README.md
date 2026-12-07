@@ -29,7 +29,7 @@ flowchart TD
   M & S -->|OpenRouter out of credits| O["Usage limit message, no Try again: nothing saved, message given back"]
 ```
 
-The model always searches before it answers, and the user's message is never embedded as it is: a follow-up such as "and for offshore wells?" becomes a complete query from the earlier messages. Only articles the last search found close can be cited; any other key the model writes is dropped.
+The model always searches before it answers, and the user's message is never embedded as it is: a follow-up such as "and for offshore wells?" becomes a complete query from the earlier messages. Only articles the last search found close can be cited: any other key the model writes gets no card and stays as plain text. Earlier answers reach the model with their cited articles named by title instead of key, so a follow-up such as "which of these are about offshore fields?" names them by title too.
 
 | Page | Address |
 |---|---|
@@ -64,7 +64,7 @@ Set in a panel above the question box. They apply to every later question of tha
 ## Rules and limits
 
 - **Daily limit**: 30 messages per user per UTC day, counted across surveys (and chats, once they exist). A message counts as soon as it is sent, before the model answers, so stopping an answer still counts it; a refused one doesn't, and one whose answer the model or the search failed is given back.
-- The model reads the survey's 20 most recent earlier messages, plus the new question.
+- The model reads the survey's 20 most recent earlier messages, plus the new question. In the answers among them, each cited key, such as `[W1]`, is replaced by the article's quoted title; the saved survey keeps its keys and cards.
 - Matches use the shortlist's labels (Strong, Moderate, Weak, Very weak). Articles under 35% are never cited.
 - The corpus has some articles twice; a search keeps only the closest copy.
 - The model only knows the titles, abstracts and details of this prototype's corpus, and the answer says so: it is not a literature search.
