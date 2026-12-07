@@ -1,5 +1,11 @@
 # Changelog: Surveys
 
+## 2026-12-07: Contact form
+
+- Spec: #50
+- Tickets: none
+- When an answer fails, the note links to the [contact form](../contact/README.md) to report it, with the survey attached.
+
 ## 2026-12-07: Out of OpenRouter credits
 
 - Spec: none. Issue: #49 (in part: rate limits aren't handled yet)

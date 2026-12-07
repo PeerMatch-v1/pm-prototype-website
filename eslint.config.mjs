@@ -31,20 +31,31 @@ const eslintConfig = defineConfig([
   {
     files: ["src/backend/kernel/**"],
     rules: forbidImports(
-      ["corpus", "recommendations", "assistant"],
+      ["corpus", "recommendations", "assistant", "contact"],
       "The kernel never imports a domain.",
     ),
   },
   {
     files: ["src/backend/corpus/**"],
     rules: forbidImports(
-      ["recommendations", "assistant"],
+      ["recommendations", "assistant", "contact"],
       "Corpus uses no other domain.",
     ),
   },
   {
     files: ["src/backend/recommendations/**"],
-    rules: forbidImports(["assistant"], "Recommendations uses only Corpus."),
+    rules: forbidImports(["assistant", "contact"], "Recommendations uses only Corpus."),
+  },
+  {
+    files: ["src/backend/assistant/**"],
+    rules: forbidImports(["contact"], "Assistant uses only Corpus and Recommendations."),
+  },
+  {
+    files: ["src/backend/contact/**"],
+    rules: forbidImports(
+      ["corpus", "recommendations", "assistant"],
+      "Contact uses no other domain.",
+    ),
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([

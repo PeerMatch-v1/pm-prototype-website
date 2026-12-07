@@ -3,8 +3,8 @@ feature: reviewer-shortlist
 status: active
 created: 2026-12-04
 updated: 2026-12-07
-spec: "none (issue #49)"
-milestone: "none"
+spec: "#50"
+milestone: none
 ---
 
 # Reviewer shortlist

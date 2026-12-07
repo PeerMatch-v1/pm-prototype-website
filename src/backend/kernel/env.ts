@@ -7,6 +7,8 @@ const envSchema = z.object({
   OPENROUTER_API_KEY: z.string().min(1),
   OPENROUTER_EMBEDDING_MODEL: z.string().min(1),
   OPENROUTER_CHAT_MODEL: z.string().min(1),
+  // Where new contact messages are posted. Without it, or when empty, they are only saved.
+  DISCORD_CONTACT_WEBHOOK_URL: z.preprocess((value) => value || undefined, z.url().optional()),
 });
 
 const result = envSchema.safeParse(process.env);

@@ -232,9 +232,9 @@ function Contact() {
       <div className="lp-head">
         <h2>Need help?</h2>
         <p className="lp-lede">Send us your question or tell us what went wrong.</p>
-        <a className="lp-btn lp-btn--accent lp-btn--big" href="mailto:contact@peermatch.com.br">
-          contact@peermatch.com.br
-        </a>
+        <Link className="lp-btn lp-btn--accent lp-btn--big" href="/contact?from=%2F">
+          Send us a message
+        </Link>
       </div>
     </section>
   );

@@ -10,6 +10,7 @@ import {
   type SurveyResponse,
   type SurveySettings,
 } from "@/contract/surveys";
+import { ReportProblem } from "@/frontend/contact/report-problem";
 import { AnswerText, CitedArticles } from "./answer";
 import { SettingsPanel } from "./settings-panel";
 import { streamAnswer } from "./stream-answer";
@@ -141,7 +142,9 @@ export function Conversation({ survey, fields, limit, onAnswered, onLimitReached
             <Answer query={pending.query} text={pending.text} citations={pending.citations} writing />
           </>
         )}
-        {problem && <ProblemNote problem={problem} onRetry={() => ask(problem.question)} limitReached={limitReached} />}
+        {problem && (
+          <ProblemNote problem={problem} onRetry={() => ask(problem.question)} limitReached={limitReached} surveyId={survey?.id} />
+        )}
         <div ref={end} />
       </div>
       <footer className="sv-ask">
@@ -222,7 +225,9 @@ function Answer({ query, text, citations, writing = false }: AnswerProps) {
   );
 }
 
-function ProblemNote({ problem, onRetry, limitReached }: { problem: Problem; onRetry: () => void; limitReached: boolean }) {
+type ProblemProps = { problem: Problem; onRetry: () => void; limitReached: boolean; surveyId?: string };
+
+function ProblemNote({ problem, onRetry, limitReached, surveyId }: ProblemProps) {
   if (problem.code === "daily_limit_reached" || limitReached) return null;
   if (problem.code === "not_signed_in") {
     return (
@@ -262,7 +267,10 @@ function ProblemNote({ problem, onRetry, limitReached }: { problem: Problem; onR
         : "The answer couldn't be written.";
   return (
     <div className="pm-note pm-note--warn sv-problem" role="alert">
-      <span>{what} Nothing was saved, and it didn&apos;t count against today&apos;s messages.</span>
+      <span>
+        {what} Nothing was saved, and it didn&apos;t count against today&apos;s messages. If it keeps failing,{" "}
+        <ReportProblem surveyId={surveyId} />.
+      </span>
       <button type="button" className="pm-btn pm-btn--small pm-btn--second" onClick={onRetry}>
         Try again
       </button>
